@@ -30,6 +30,10 @@ export default defineConfig([
     },
   },
   {
+    files: ['server/src/config/**/*.js'],
+    rules: { 'no-restricted-properties': 'off' },
+  },
+  {
     files: ['client/**/*.{ts,tsx}'],
     extends: [tseslint.configs.strictTypeChecked, reactHooks.configs.flat.recommended],
     languageOptions: {
