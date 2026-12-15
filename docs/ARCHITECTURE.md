@@ -25,8 +25,9 @@ The client is TypeScript (ADR-0013) and the server is JavaScript (ADR-0001). npm
 package.json
 client/src/
   app/          providers, router, application shell
-  features/     auth/ facilities/ reservations/  (components, hooks, API calls)
+  features/     auth/ facilities/ reservations/ status/  (components, hooks, API calls)
   components/   shared presentational UI
+  config/       validated build-time settings
   services/     HTTP client, socket client
 server/src/
   config/       validated environment, database connection
