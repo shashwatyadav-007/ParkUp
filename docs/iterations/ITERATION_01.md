@@ -59,7 +59,7 @@ None.
 ## Discoveries
 
 - mongodb-memory-server 12 runs MongoDB 8.3.2 as a replica set, with working transactions through Mongoose.
-- Restarting a whole replica set through that library fails at random, because it also reconfigures the set. The test helper restarts only the server process. Found because one run in three failed, not by the first passing run.
+- Restarting a whole replica set through that library fails at random, because it also reconfigures the set. The test helper restarts only the server process. Found because one run in three failed, not by the first passing run. A stress run of 25 restarts then exposed a second race, when a restart follows a stop immediately; the helper now waits for the old process to close.
 - MongoDB fail points work in the test server, which CT-14 will need.
 
 ## Lessons learned

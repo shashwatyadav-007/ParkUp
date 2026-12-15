@@ -1,3 +1,5 @@
+import { once } from 'node:events';
+
 import { MongoMemoryReplSet, MongoMemoryServer } from 'mongodb-memory-server';
 
 import { MONGODB_VERSION } from './databaseVersion.js';
@@ -30,7 +32,13 @@ export async function startReplicaSet() {
     // Stops and restarts only the process, keeping its data, as in a real outage.
     // Restarting the whole set would also reconfigure it, which can collide with
     // the server's own start-up and fail at random.
-    pause: () => member.stop({ doCleanup: false }),
+    async pause() {
+      // Wait for the process to close completely. The library would otherwise take its
+      // late close event for a failure of the next process.
+      const closed = once(member.instanceInfo.instance.mongodProcess, 'close');
+      await member.stop({ doCleanup: false });
+      await closed;
+    },
     resume: () => member.start(true),
     remove: () => replicaSet.stop({ doCleanup: true }),
   };
