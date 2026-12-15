@@ -18,7 +18,7 @@ async function listen(server, port) {
  */
 export async function start({ config, logger }) {
   const database = await connectDatabase({ config, logger });
-  const server = createServer(createApp({ config, logger }));
+  const server = createServer(createApp({ config, logger, isDatabaseReady: database.isReady }));
 
   let port;
   try {
