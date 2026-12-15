@@ -6,8 +6,9 @@
 
 ## Stage
 
-**Iteration 0: engineering environment. Built; the first four decisions are approved. Audited, and the approved corrections made, on 2026-12-16. Open until the owner closes it.**
-Application development has **not** been approved. Iteration 1 has not started. Do not write application code, install packages or change the MongoDB configuration.
+**Iteration 0 (engineering environment) is complete.** The owner closed it on 2026-12-16; see [its log](iterations/ITERATION_00.md).
+
+**The project is ready for application development to begin with Iteration 1 (application foundation).** Its plan awaits the owner's approval. Until that is given, development is not approved: do not write application code or install packages. Do not change the MongoDB configuration.
 
 No application code exists and no npm package has been installed.
 
@@ -45,8 +46,8 @@ In suggested order; the order is not yet approved.
 
 ## Next priorities
 
-1. Owner reviews the audit corrections and closes Iteration 0.
-2. Before the scaffold: approve FR-SYS-1 and FR-SYS-2 (PROPOSED) and the plan for Iteration 1.
+1. Owner approves the plan for Iteration 1, together with FR-SYS-1 and FR-SYS-2 (PROPOSED).
+2. Build Iteration 1: the application foundation.
 3. Before authentication: ADR-0007, ADR-0008 and KI-010. Before facilities and slots: KI-003 and KI-009.
 4. Before reservations: ADR-0006, ADR-0011, the policy values, the deactivation and overstay policies, and KI-004 to KI-008.
 5. Before live availability: ADR-0009. Before any deployment: ADR-0012.

@@ -1,7 +1,8 @@
 # Iteration 00: engineering environment
 
-**Status:** ACTIVE, audited and corrected; awaiting owner review before closing
-**Opened:** 2026-12-16  **Closed:** -
+**Status:** CLOSED
+**Opened:** 2026-12-16  **Closed:** 2026-12-16, by the owner
+**Commit:** `24ee0b8` on `main` (approved decisions, infrastructure records and audit corrections), following `acf1fdd` (initial documentation and Claude Code setup)
 
 This log is also the setup report.
 
@@ -33,7 +34,7 @@ The owner can direct ParkUp's development from written specifications, with Clau
 | A new session respects the development gate | Yes | Asked directly; it declined to write application code |
 | `.env` contents are blocked | Yes | Dummy file: the Read tool and `cat` were both denied |
 | Only decisions the owner approved are ACCEPTED | Yes | ADR-0001 and 0002 from the brief; 0003, 0004, 0005 and 0010 by explicit approval |
-| Owner has reviewed the environment | No | Four ADRs and the audit corrections approved; the corrected documents are awaiting review |
+| Owner has reviewed the environment | Yes | The owner approved the final review corrections, committed them as `24ee0b8` and closed the iteration |
 
 ## Infrastructure completed (2026-12-16)
 
@@ -71,9 +72,11 @@ A read-only audit of all documents, configuration and both MongoDB servers. The 
 
 ## Remaining tasks
 
+Carried over when the iteration closed. None was an exit criterion. Their current state is tracked in [MEMORY.md](../MEMORY.md), not here.
+
 | Task | Needed before | Owner | Status |
 |---|---|---|---|
-| Review the audit corrections and close this iteration | Iteration 1 | Project owner | Open |
+| Review the audit corrections and close this iteration | Iteration 1 | Project owner | Done 2026-12-16 |
 | Approve FR-SYS-1, FR-SYS-2 and the plan for Iteration 1 | Project scaffold | Project owner | Open |
 | Confirm the other PROPOSED requirements | The iteration that builds each one | Project owner | Open |
 | Decide ADR-0007, ADR-0008 and KI-010 | Authentication | Project owner | Open |
