@@ -16,7 +16,7 @@ Keep every viewer's picture close to the truth, while never making correctness d
 
 ## Workflow
 
-1. Define the event in `docs/API_SPECIFICATION.md`: direction, room, payload. Add its name to the shared constants.
+1. Define the event in `docs/API_SPECIFICATION.md`: direction, room, payload. Add its name to the constants file on each side.
 2. Choose the narrowest room. Check that nothing in the payload is private to someone else in it.
 3. On the server, authenticate in the handshake and authorize the join. Validate the payload and acknowledge it.
 4. Publish from the publisher, called by the service after commit.

@@ -2,7 +2,7 @@
 
 **Purpose:** how ParkUp code is written. Process rules are in [ENGINEERING_RULES.md](ENGINEERING_RULES.md); schema and index rules in [DATABASE_DESIGN.md](DATABASE_DESIGN.md); endpoint conventions in [API_SPECIFICATION.md](API_SPECIFICATION.md).
 
-Library names below are PROPOSED in ADR-0010. The rules apply whichever library is chosen.
+Approved libraries, and when each may be installed, are in ADR-0010.
 
 ## 1. JavaScript
 
@@ -66,16 +66,18 @@ Library names below are PROPOSED in ADR-0010. The rules apply whichever library 
 
 [BOOKING_RULES.md §4](BOOKING_RULES.md#4-concurrency-obligations) is mandatory. In code:
 
-- One service function is the only way to create or enlarge a blocking window.
+- One slot-lock function is the only way to change a reservation's status or window, or a slot's status. Follow the step order in [BOOKING_RULES.md §8](BOOKING_RULES.md#8-transaction-ordering).
+- The lock uses `$inc`. A `$set` that may write the same value is not a lock.
 - No `findById` → modify → `save()` for state transitions; use a conditional update and check the result.
-- Inject the current time so expiry can be tested.
+- Let database errors leave the transaction callback. Keep no state outside it that a second run would corrupt.
+- Inject the clock, and read it after the lock on every attempt.
 - Every change to this code ships with a concurrency test.
 
 ## 7. Socket.IO
 
 - Authenticate during the handshake. Authorize each room join.
 - Validate incoming payloads as strictly as REST bodies, and always acknowledge.
-- Only publishers emit, and only after commit. Event names come from one shared constants file.
+- Only publishers emit, and only after commit. Each side keeps event names in one constants file that matches the API specification.
 - The client refetches on every `connect`, including reconnections.
 - Remove listeners on unmount, passing the same handler reference.
 - If connection state recovery is enabled, note that it skips middleware by default. Set `skipMiddlewares: false` so authentication runs again.

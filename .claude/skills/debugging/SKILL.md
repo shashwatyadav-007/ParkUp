@@ -21,7 +21,7 @@ Fix the cause rather than the symptom, and make sure the defect cannot return un
 3. Locate the layer where data first becomes wrong: client, network, controller, service, database or socket.
 4. Write one hypothesis and the observation that would disprove it. Test it. Change one thing at a time.
 5. Check the usual ParkUp causes:
-   - Double booking: a write path that bypasses the guard, or an operation missing `session`.
+   - Double booking: a write path that bypasses the slot lock, a stale hold that was ignored rather than expired, or an operation missing `session`.
    - Stale availability: no refetch on reconnection, an event sent before commit, or the wrong room.
    - Time errors: local time stored as UTC, or `<=` where the interval is half-open.
    - Expired hold still blocking: a query that ignores `holdExpiresAt`.

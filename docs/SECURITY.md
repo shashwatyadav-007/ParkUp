@@ -10,7 +10,8 @@ Account credentials and sessions; drivers' personal data and movements (a bookin
 
 ## Authentication
 
-- Hash passwords with a slow, salted algorithm. Minimum length 12, no composition rules, maximum 128.
+- Hash passwords with Argon2id from `node:crypto` (ADR-0010), using a random salt of at least 16 bytes per password. Store the salt and cost parameters with the hash, and compare with `timingSafeEqual`. Cost settings are chosen when authentication is specified.
+- Minimum length 12, no composition rules, maximum 128.
 - Login failure gives one message whether or not the email exists, with comparable timing.
 - Rate-limit login, registration and refresh by IP and by account.
 - JWTs pin the algorithm on verification and check issuer, audience and expiry. They carry only the user ID, role and standard claims.

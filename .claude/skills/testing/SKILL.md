@@ -12,7 +12,7 @@ Produce evidence that the required behaviour works and that forbidden behaviour 
 ## Preconditions
 
 - Acceptance criteria or a documented rule define the expected result.
-- `docs/TESTING_STRATEGY.md` has been read. ADR-0010 is ACCEPTED before any tool is installed.
+- `docs/TESTING_STRATEGY.md` has been read. Install a test tool only when its stage in ADR-0010 is reached and the owner has agreed.
 
 ## Workflow
 
@@ -20,13 +20,13 @@ Produce evidence that the required behaviour works and that forbidden behaviour 
 2. Choose the lowest level that can truly prove each case. Races need the real database.
 3. Add boundaries: adjacent windows, exact expiry instant, minimum and maximum duration, daylight-saving change.
 4. Add the required negative tests for each protected endpoint.
-5. For reservation writes, implement the relevant CT scenarios:
+5. For reservation and slot-status writes, implement every CT scenario that `docs/TESTING_STRATEGY.md` makes applicable, and extend CT-18 for each operation added:
    1. Create one slot and N drivers.
    2. Build all requests, then start them together with `Promise.all`.
    3. Count the responses by status.
    4. Query the slot's blocking reservations and check every pair for overlap.
    5. Repeat at least 20 times.
-6. See each test fail first. For a race test, remove the guard temporarily, confirm it fails, then restore it.
+6. See each test fail first. For a race test, remove the slot lock temporarily, confirm it fails, then restore it.
 7. Run the focused tests, then the full suite.
 
 ## Constraints

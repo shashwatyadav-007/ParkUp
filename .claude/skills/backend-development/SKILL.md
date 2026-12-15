@@ -23,7 +23,7 @@ Implement business rules in services that stay correct under concurrency and fai
 4. Choose the write deliberately:
    - One document: a single atomic update whose filter includes the expected state.
    - Several documents that must agree: a transaction, with `session` passed to every call.
-   - Creating or enlarging a blocking window: only the single guarded function accepted in ADR-0005.
+   - Any change to a reservation's status or window, or a slot's status: only the slot-lock function from ADR-0005, in the order given in `docs/BOOKING_RULES.md` §8.
 5. Check the result of every conditional update. "Nothing matched" means a conflict or not found, never success.
 6. Publish events after the write has committed, outside the transaction callback.
 7. Add logs with `requestId` and the relevant IDs.
@@ -38,7 +38,7 @@ Implement business rules in services that stay correct under concurrency and fai
 ## Verification
 
 - Unit and integration tests pass against a real replica-set database.
-- If reservation writes changed, all CT tests in `docs/TESTING_STRATEGY.md` pass, and you have seen the race test fail without the guard.
+- If reservation or slot-status writes changed, every applicable CT test in `docs/TESTING_STRATEGY.md` passes, and all mandatory ones before the feature is called complete. Also, you have seen the race test fail without the slot lock.
 - No open handles or unhandled rejections remain after the tests.
 
 ## Expected output

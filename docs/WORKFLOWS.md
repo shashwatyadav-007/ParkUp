@@ -25,7 +25,7 @@ Use `parkup-code-review`, or the `code-reviewer` agent for an independent view. 
 
 ## 4. Testing
 
-Use `testing`, or the `qa-engineer` agent for a gap analysis. Changes to reservation writes must run every concurrency test.
+Use `testing`, or the `qa-engineer` agent for a gap analysis. Changes to reservation or slot-status writes must pass every [applicable concurrency test](TESTING_STRATEGY.md#when-each-test-is-mandatory) before merging; declaring a reservation feature complete needs the full mandatory set.
 
 ## 5. Security audit
 

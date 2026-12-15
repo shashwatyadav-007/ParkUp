@@ -6,7 +6,7 @@
 
 1. No application code before the owner approves starting development (see the stage in [MEMORY.md](MEMORY.md)).
 2. No code that depends on an ADR which is not ACCEPTED.
-3. No change to reservation writes without a passing concurrency test.
+3. No change to reservation or slot-status writes is merged unless every applicable concurrency test passes, and no reservation feature is called complete without the full mandatory set ([TESTING_STRATEGY.md](TESTING_STRATEGY.md#when-each-test-is-mandatory)).
 4. No secret in the repository, logs or client bundle.
 5. No claim that something works without having run it. Report failures and skipped checks plainly.
 6. No unrelated changes in a commit. Record them as issues instead.
@@ -52,7 +52,7 @@ Before adding a package, check that the platform or an existing dependency canno
 ```
 feat(reservations): reject overlapping windows atomically
 
-Adds the guarded reserve operation and a 50-request race test.
+Adds the slot lock and reserve operation and a 50-request race test.
 
 Refs: FR-RES-2, ADR-0005
 ```

@@ -18,7 +18,7 @@ Find what would break bookings, expose data or violate the contract, before it i
 
 1. Read the intent, then the whole diff. Open surrounding code where the diff alone is not enough.
 2. Review in this order, since the early items matter most:
-   1. **Reservation consistency.** Does every path that blocks a slot use the guard? Are transitions conditional? Is `session` passed everywhere? Is anything emitted before commit?
+   1. **Reservation consistency.** Does every change to reservation or slot status go through the slot lock, in the order in `docs/BOOKING_RULES.md` §8? Are transitions conditional? Is `session` passed everywhere? Is anything emitted before commit?
    2. **Authorization.** Is there a role check and an ownership check? What happens with another user's ID?
    3. **Input.** Is everything validated? Could a request object reach a query?
    4. **Correctness.** Boundaries, time zones, empty results, unhandled rejections.

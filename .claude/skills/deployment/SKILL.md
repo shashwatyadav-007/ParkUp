@@ -25,7 +25,7 @@ Stop if any of these is false:
 
 1. Run lint, the full test suite, the production build and `npm audit`. Any failure stops the deployment.
 2. Compare required configuration names with those set in the environment. Check names only, never values.
-3. Confirm the database is a replica set if ADR-0005 requires it.
+3. Confirm the database is a replica set, as ADR-0005 requires, and that native Argon2id passes RT-1 on the target runtime.
 4. List pending migrations and index builds. Confirm each is compatible with the version now running, and that a backup exists.
 5. Write the rollback plan: previous version, how to return to it, and what cannot be undone.
 6. Show the owner steps 1 to 5 and wait for explicit approval.

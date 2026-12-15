@@ -1,6 +1,6 @@
 ---
 name: database-engineer
-description: Designs ParkUp MongoDB schemas, indexes, transaction patterns and migrations, and investigates slow queries. Use for model or index changes, the reservation guard's data design, or a data migration.
+description: Designs ParkUp MongoDB schemas, indexes, transaction patterns and migrations, and investigates slow queries. Use for model or index changes, the slot lock's data design, or a data migration.
 tools: Read, Grep, Glob, Edit, Write, Bash
 skills:
   - database-design

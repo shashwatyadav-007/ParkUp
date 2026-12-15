@@ -2,7 +2,7 @@
 
 **Purpose:** the system's parts, their responsibilities, and how data moves between them.
 
-**Status:** The stack is ACCEPTED (ADR-0001). The structure below is PROPOSED (ADR-0003, ADR-0009). Nothing here has been built.
+**Status:** The stack is ACCEPTED (ADR-0001). The layout, layers and reservation flow are ACCEPTED (ADR-0003, ADR-0005). The real-time model (ADR-0009) and the expiry sweeper (ADR-0006) are PROPOSED. Nothing here has been built.
 
 ## System context
 
@@ -17,9 +17,12 @@ flowchart LR
 
 The API and Socket.IO share one HTTP server and one Node.js process at first.
 
-## Proposed layout
+## Layout
+
+npm workspaces: the root `package.json` and lockfile cover both `client` and `server`. Folders are created when first needed.
 
 ```
+package.json
 client/src/
   app/          providers, router, application shell
   features/     auth/ facilities/ reservations/  (components, hooks, API calls)
@@ -60,7 +63,7 @@ sequenceDiagram
     participant P as Publisher
     C->>R: POST reservation with Idempotency-Key
     R->>S: validated input and user
-    S->>D: protected reserve operation (ADR-0005)
+    S->>D: slot lock, then reserve, in one transaction (ADR-0005)
     alt committed
         D-->>S: reservation
         S-->>R: reservation
@@ -71,8 +74,13 @@ sequenceDiagram
         D-->>S: overlap found
         S-->>R: conflict error
         R-->>C: 409 SLOT_UNAVAILABLE
+    else retry limit reached
+        S-->>R: retry error
+        R-->>C: 503 RETRY_LATER
     end
 ```
+
+The slot-lock function belongs to the slots module and is the only writer of reservation and slot status. Steps inside the transaction are in [BOOKING_RULES.md §8](BOOKING_RULES.md#8-transaction-ordering).
 
 If the process stops between commit and publish, the event is lost but the booking is safe. Clients correct themselves on their next fetch.
 

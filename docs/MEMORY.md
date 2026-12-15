@@ -6,8 +6,23 @@
 
 ## Stage
 
-**Iteration 0: engineering environment. Complete, awaiting owner review.**
-Application development has **not** been approved. Do not write application code.
+**Iteration 0: engineering environment. Built; the first four decisions are approved. Audited, and the approved corrections made, on 2026-12-16. Open until the owner closes it.**
+Application development has **not** been approved. Iteration 1 has not started. Do not write application code, install packages or change the MongoDB configuration.
+
+No application code exists and no npm package has been installed.
+
+## Development environment
+
+ParkUp has its own MongoDB 8.3.2 on `127.0.0.1:27018`, replica set `rs0`. On 2026-12-16 it reached PRIMARY, and transaction commit and rollback tests passed using a throwaway script. It must be started by hand after a reboot; see [DEPLOYMENT.md](DEPLOYMENT.md#local-development). The MongoDB service on port 27017 is not ParkUp's: leave it alone.
+
+## Approved decisions
+
+- ADR-0003: `client/` and `server/` in npm workspaces
+- ADR-0004: time-window bookings, including immediate ones
+- ADR-0005: slot lock inside a MongoDB transaction, with four amendments and a defined step order
+- ADR-0010: supporting libraries, installed only when needed; native Argon2id; test database pinned to MongoDB 8.3.2
+
+The stack (0001) and process (0002) were approved earlier. Everything else is open.
 
 ## Completed features
 
@@ -30,23 +45,40 @@ In suggested order; the order is not yet approved.
 
 ## Next priorities
 
-1. Owner decides the open ADRs: first 0003, 0004, 0005 and 0010, which block the first code.
-2. Owner confirms the PROPOSED requirements and booking policy values.
-3. Plan Iteration 1.
+1. Owner reviews the audit corrections and closes Iteration 0.
+2. Before the scaffold: approve FR-SYS-1 and FR-SYS-2 (PROPOSED) and the plan for Iteration 1.
+3. Before authentication: ADR-0007, ADR-0008 and KI-010. Before facilities and slots: KI-003 and KI-009.
+4. Before reservations: ADR-0006, ADR-0011, the policy values, the deactivation and overstay policies, and KI-004 to KI-008.
+5. Before live availability: ADR-0009. Before any deployment: ADR-0012.
+
+## Not yet verified
+
+- None of the required tests (CT-1 to CT-20, RT-1, RT-2) has been written or run.
+- The slot lock through the real Node.js driver and Mongoose, during failover, and with a lost commit response.
+- Whether Mongoose's `connection.transaction()` passes on a retry time limit. Its published types do not list one; the driver's `withTransaction` accepts `timeoutMS`.
+- MongoDB Compass connecting to the ParkUp instance on port 27018.
+- The application connection string, through the Node.js driver or Mongoose.
+- The documented shutdown command, and the replica set returning to PRIMARY after a restart.
+- mongodb-memory-server starting MongoDB 8.3.2.
+- Native Argon2id on the production runtime.
 
 ## Technical knowledge
 
 Verified facts that are easy to get wrong. Add the date and how it was verified.
 
-- A transaction that only reads and then inserts does not prevent double booking; it must also modify a shared document. (2026-12-16, MongoDB manual on transactions)
-- MongoDB transactions need a replica set, and the local server is standalone. (2026-12-16, `mongod.cfg`; KI-001)
+- A transaction that only reads and then inserts does not prevent double booking; it must also change a shared document. Setting a field to its current value does not count. (2026-12-16, trials in ADR-0005)
+- Ignoring an expired hold is unsafe; it must be retired in the booking transaction, or a late confirmation double-books. (2026-12-16, trials in ADR-0005)
+- The Node.js driver retries a transaction for up to 120 seconds by default, and does not retry duplicate-key errors. (2026-12-16, driver source)
+- Node.js 24.19.0 on the development machine has working native Argon2id; it was added in 24.7.0. (2026-12-16, RFC 9106 vector; Node.js documentation)
+- MongoDB transactions need a replica set. ParkUp's instance on port 27018 is one; the server on port 27017 is standalone. (2026-12-16, both servers queried)
 - TTL deletion runs about every 60 seconds with no timing guarantee. (2026-12-16, MongoDB manual)
 - Socket.IO delivers at most once by default. (2026-12-16, Socket.IO documentation)
 - Parallel operations inside a Mongoose transaction are undefined behaviour. (2026-12-16, Mongoose documentation)
 
 ## Lessons learned
 
-None yet. Format: what happened, why, what to do differently.
+- The transaction rules covered races but not who was asking, so a repeated confirm could have returned another driver's reservation. Found by audit, before any code. When a rule says "return it", state to whom. (2026-12-16)
+- The first expiry rule looked right on paper but allowed a double booking. Reasoning covered two bookings, not a booking against a confirmation. Try every pair of operations that touch the same slot before accepting a design. (2026-12-16)
 
 ## Where other state lives
 

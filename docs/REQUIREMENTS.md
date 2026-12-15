@@ -2,11 +2,18 @@
 
 **Purpose:** what the system must do, as numbered and testable statements. How it does so belongs in other documents.
 
-**Source column:** STATED means it comes from the project brief. PROPOSED means it was drafted to complete the picture and needs owner approval before implementation.
+**Source column:** STATED means it comes from the project brief. APPROVED means the owner accepted it later, through the ADR named. PROPOSED means it was drafted to complete the picture and needs owner approval before implementation.
 
 Delivery status is not tracked here; see [MEMORY.md](MEMORY.md).
 
 ## Functional requirements
+
+### System
+
+| ID | Requirement | Source |
+|---|---|---|
+| FR-SYS-1 | A developer can install, configure, start, lint and test the client and server by following the documentation. The server refuses to start if its configuration is invalid or its database is not a replica set | PROPOSED |
+| FR-SYS-2 | The server reports whether it is running, and whether it is ready to serve requests | PROPOSED |
 
 ### Accounts
 
@@ -32,10 +39,13 @@ Delivery status is not tracked here; see [MEMORY.md](MEMORY.md).
 |---|---|---|
 | FR-RES-1 | A driver can reserve an available slot | STATED |
 | FR-RES-2 | Two reservations can never block the same slot for overlapping windows, including under concurrent requests | STATED |
-| FR-RES-3 | An unconfirmed hold releases the slot automatically | PROPOSED |
-| FR-RES-4 | A driver can view and cancel their own reservations | PROPOSED |
-| FR-RES-5 | Repeating a reservation request with the same idempotency key creates only one reservation | PROPOSED |
+| FR-RES-3 | An unconfirmed hold releases the slot automatically once its time passes | APPROVED (ADR-0005) |
+| FR-RES-4 | A driver can view and cancel their own reservations | PROPOSED. How cancellation stays consistent is settled in ADR-0005 |
+| FR-RES-5 | Repeating a reservation request with the same idempotency key creates only one reservation, and returns the original | APPROVED (ADR-0005) |
 | FR-RES-6 | An operator can check a driver in and out | PROPOSED |
+| FR-RES-7 | A driver can reserve for a future time window, or starting immediately | APPROVED (ADR-0004) |
+| FR-RES-8 | An expired hold can never be confirmed, including after someone else has reserved its window | APPROVED (ADR-0005) |
+| FR-RES-9 | A slot cannot be taken out of service and booked at the same moment | APPROVED (ADR-0005) |
 
 ### Live updates
 
@@ -56,6 +66,7 @@ All numeric targets are PROPOSED.
 | NFR-4 | Core driver flows meet WCAG 2.2 level AA and work from 360 px width |
 | NFR-5 | Server restarts lose no confirmed reservation |
 | NFR-6 | The security controls in [SECURITY.md](SECURITY.md) are met before any public release |
+| NFR-7 | A reservation request that cannot finish within its retry limit fails clearly, leaves no partial change, and can be repeated safely |
 
 ## Changing a requirement
 

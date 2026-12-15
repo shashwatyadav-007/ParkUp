@@ -14,7 +14,7 @@ Current project state, loaded every session:
 
 ## Principles
 
-- **No slot is ever double-booked.** The database enforces this atomically; check-then-write is always wrong. `docs/BOOKING_RULES.md` §4 is mandatory for every reservation write.
+- **No slot is ever double-booked.** The database enforces this atomically; check-then-write is always wrong. `docs/BOOKING_RULES.md` §4 and §8 are mandatory for every reservation or slot-status write.
 - Specification first, then code, in small verified steps.
 - The simplest design that meets the requirement. No speculative abstraction.
 - Do not change accepted architecture silently. Raise a superseding ADR.
@@ -24,7 +24,7 @@ Current project state, loaded every session:
 
 - **Code:** follow `docs/CODING_STANDARDS.md`. Rules in `.claude/rules/` load automatically for matching files.
 - **Security:** validate all input on the server; check role *and* resource ownership; no secrets in code, logs or `VITE_` variables. See `docs/SECURITY.md`.
-- **Testing:** behaviour changes need tests; reservation writes need the concurrency tests in `docs/TESTING_STRATEGY.md`. Run the tests before saying something works.
+- **Testing:** behaviour changes need tests; reservation and slot-status writes need the concurrency tests that `docs/TESTING_STRATEGY.md` requires before a merge and before completion. Run the tests before saying something works.
 - **Process and Git:** follow `docs/ENGINEERING_RULES.md`. Commit, push, install packages or deploy only when the owner asks or approves.
 
 ## Document ownership

@@ -2,7 +2,7 @@
 
 **Purpose:** environments, configuration and runtime requirements. The procedure for deploying is in the `deployment` skill.
 
-**Status:** PENDING APPROVAL (ADR-0012). No environment exists.
+**Status:** The local development database is set up ([below](#local-development)); the application itself does not exist yet. Hosting, staging and production are PENDING APPROVAL (ADR-0012), and none of them exists.
 
 ## Environments
 
@@ -15,11 +15,76 @@
 
 ## Runtime requirements
 
-- Node.js: an active LTS release, pinned in `package.json` `engines` when scaffolded.
-- MongoDB: a replica set in **every** environment if ADR-0005 option A is accepted. For local use, a single-node replica set is enough ([KI-001](KNOWN_ISSUES.md)).
+- Node.js: `>=24.7.0 <25`, pinned in `package.json` `engines` when scaffolded. Native Argon2id must be confirmed on the production runtime (ADR-0010, RT-1 in [TESTING_STRATEGY.md](TESTING_STRATEGY.md#required-runtime-checks)).
+- MongoDB: a replica set in **every** environment (ADR-0005), configured as below.
 - The API host and any proxy must allow WebSocket upgrades and long-lived connections.
 - The client is static output from Vite.
 - More than one API process needs a Socket.IO adapter, and sticky sessions if HTTP long-polling stays enabled. The expiry sweeper must be safe to run in several processes at once.
+
+## Replica-set configuration
+
+Required by ADR-0005, because a standalone server cannot run transactions. At startup the server must check that the database reports a replica set, and refuse to start if it does not.
+
+Settings for reservation transactions in every environment: primary reads, read concern `snapshot`, write concern `majority`, and an explicit retry time limit.
+
+### Local development
+
+Set up on the Windows development machine on 2026-12-16. **For local development only:** authentication is not enabled, so it must never listen on anything but `127.0.0.1` or hold real user data.
+
+| Setting | Value |
+|---|---|
+| MongoDB version | 8.3.2 |
+| Address | `127.0.0.1:27018` |
+| Replica set | `rs0`, one member |
+| Database | `parkup` |
+| Configuration | `D:\MongoDB\ParkUp\mongod.cfg` |
+| Data directory | `D:\MongoDB\ParkUp\data` |
+| Log | `D:\MongoDB\ParkUp\log\mongod.log` |
+| Connection string | `mongodb://127.0.0.1:27018/parkup?replicaSet=rs0` |
+
+One member is enough for transactions, but gives no redundancy.
+
+The machine also has a separate standalone MongoDB service named `MongoDB` on port 27017. It does not belong to ParkUp: do not reconfigure, stop or use it. Transactions fail there.
+
+**Start.** The instance is not a Windows service, so start it by hand after every reboot, in a normal PowerShell window:
+
+```powershell
+Start-Process -FilePath 'C:\Program Files\MongoDB\Server\8.3\bin\mongod.exe' -ArgumentList '--config','D:\MongoDB\ParkUp\mongod.cfg' -WindowStyle Hidden
+```
+
+**Check.** Expect one listener on `127.0.0.1`:
+
+```powershell
+Get-NetTCPConnection -LocalPort 27018 -State Listen
+```
+
+**Stop.** In MongoDB Compass, connect to `mongodb://127.0.0.1:27018/?directConnection=true` and run this in its shell. It checks the port first, so it cannot stop the other server:
+
+```js
+if (db.adminCommand({ getCmdLineOpts: 1 }).parsed.net.port === 27018) { db.getSiblingDB('admin').shutdownServer() } else { print('Wrong server: nothing was stopped') }
+```
+
+A connection error afterwards is expected. Never stop it by process name (`Stop-Process -Name mongod` or `taskkill /IM mongod.exe`): that would also target the other server.
+
+**Do not run `rs.initiate()` again.** The replica-set configuration is stored in the data directory. It is needed only when setting up a new machine with an empty data directory, once:
+
+```js
+rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27018' }] })
+```
+
+What has not been verified yet is listed in [MEMORY.md](MEMORY.md#not-yet-verified).
+
+### Automated tests
+
+A one-member replica set started by mongodb-memory-server, pinned as described in ADR-0010. It does not use the local service.
+
+### Production
+
+- Three data-bearing voting members in separate failure zones. Avoid replacing one with an arbiter: `majority` writes can then stall when a data member is down.
+- Authentication and TLS between clients and members, and between members. Members are not reachable from the public internet.
+- The connection string names the replica set and all members, or is the managed provider's equivalent.
+- Rehearse a failover while reservations are being made. No confirmed reservation may be lost.
+- Hosting is undecided (ADR-0012). A managed service must support multi-document transactions.
 
 ## Configuration (PROPOSED names)
 
@@ -35,11 +100,11 @@ Add a variable here, to `.env.example` and to the configuration schema in the sa
 
 ## Health checks
 
-`GET /health/live` reports that the process is running. `GET /health/ready` also checks the database. Neither exposes versions or configuration.
+Use `GET /health/live` to decide whether to restart the process, and `GET /health/ready` to decide whether to send it traffic. Their contract is in [API_SPECIFICATION.md](API_SPECIFICATION.md#health-checks).
 
 ## Monitoring
 
-Watch at least: error rate, response time, reservation conflicts (`409`), transaction retries, sweeper delay and connected sockets. A daily query for overlapping blocking reservations must return zero; anything else is an incident.
+Watch at least: error rate, response time, reservation conflicts (`409`), transaction retries, retry exhaustion (`503 RETRY_LATER`), sweeper delay and connected sockets. A daily query that checks [INV-7](BOOKING_RULES.md#1-invariants) must return zero; anything else is an incident.
 
 ## Backups
 

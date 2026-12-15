@@ -6,7 +6,7 @@
 
 ## REST conventions
 
-- Base path `/api/v1`. A breaking change needs a new version or a coordinated release.
+- Base path `/api/v1`, except for the [health checks](#health-checks). A breaking change needs a new version or a coordinated release.
 - Plural nouns, kebab-case when more than one word: `/facilities`, `/slots`. State transitions are sub-resources named for the action: `POST /reservations/:id/cancel`.
 - JSON fields are camelCase. Times are ISO 8601 in UTC. Identifiers are strings named `id`.
 - Lists are always paginated: `?page=1&limit=20`, with `limit` capped at 100.
@@ -36,6 +36,8 @@ Clients branch on `code`, never on `message`. `details` lists field errors as `{
 | 409 | `SLOT_UNAVAILABLE`, `HOLD_EXPIRED`, `INVALID_STATE`, `EMAIL_TAKEN`, `IDEMPOTENCY_MISMATCH` | Valid request, conflicting state |
 | 422 | `BOOKING_POLICY_VIOLATION` | Valid format, but breaks a booking policy |
 | 429 | `RATE_LIMITED` | Too many requests |
+| 503 | `RETRY_LATER` | The slot was too busy to finish in time (ADR-0005). Repeat with the same idempotency key; a `Retry-After` header says when |
+| 503 | `SERVICE_UNAVAILABLE` | The server is not ready; used by the readiness check |
 | 500 | `INTERNAL_ERROR` | Unexpected; no internal detail is exposed |
 
 Success uses 200, 201 for creation, and 204 when there is no body.
@@ -52,21 +54,38 @@ Success uses 200, 201 for creation, and 204 when there is no body.
 | `GET /facilities/:id` | Signed in | FR-FAC-1 |
 | `GET /facilities/:id/availability?startAt&endAt` | Signed in | FR-FAC-2 |
 | `POST /facilities/:id/slots` | Operator of facility, admin | FR-FAC-3 |
-| `PATCH /slots/:id` | Operator of facility, admin | FR-FAC-3, FR-FAC-4 |
-| `POST /reservations` | Driver | FR-RES-1, 2, 5 |
+| `PATCH /slots/:id` | Operator of facility, admin | FR-FAC-3, FR-FAC-4, FR-RES-9 |
+| `POST /reservations` | Driver | FR-RES-1, 2, 5, 7, 9 |
 | `GET /reservations` | Driver (own) | FR-RES-4 |
-| `POST /reservations/:id/confirm` | Owning driver | FR-RES-3 |
+| `POST /reservations/:id/confirm` | Owning driver | FR-RES-3, FR-RES-8 |
 | `POST /reservations/:id/cancel` | Owning driver, operator of facility | FR-RES-4 |
 | `POST /reservations/:id/check-in` and `/check-out` | Operator of facility | FR-RES-6 |
+
+FR-RES-7 is only partly covered: there is no agreed way yet to request a start of "now" ([KI-005](KNOWN_ISSUES.md)).
 
 ### `POST /reservations`
 
 - Header `Idempotency-Key` (a UUID) is required.
 - Body: `{ "slotId", "startAt", "endAt" }`. The driver comes from the token, never the body.
 - `201` returns the reservation in `HELD` with `holdExpiresAt`. Replaying the same key and body returns the original reservation with `200`.
-- Failures: `SLOT_UNAVAILABLE`, `BOOKING_POLICY_VIOLATION`, `IDEMPOTENCY_MISMATCH`, `NOT_FOUND`.
+- Failures: `SLOT_UNAVAILABLE`, `BOOKING_POLICY_VIOLATION`, `IDEMPOTENCY_MISMATCH`, `RETRY_LATER`, `NOT_FOUND`.
+
+### Confirm and cancel
+
+Repeating a confirm or cancel that already succeeded returns the reservation with `200`, so a repeat after a lost response is safe. This applies only to a caller permitted to act on that reservation. For anyone else the answer is `404 NOT_FOUND`, whatever its state, exactly as if it did not exist. The order of checks is in [BOOKING_RULES.md §8](BOOKING_RULES.md#ownership).
 
 Document request and response bodies here for each other endpoint when its feature is specified.
+
+## Health checks
+
+PROPOSED (FR-SYS-2). Outside `/api/v1`, because hosting tools call them and they do not change with the API version. Public.
+
+| Endpoint | Checks | Success | Failure |
+|---|---|---|---|
+| `GET /health/live` | The process is running; does not touch the database | `200` with `{ "data": { "status": "ok" } }` | No response |
+| `GET /health/ready` | The database answers and can accept writes | `200` with `{ "data": { "status": "ready" } }` | `503 SERVICE_UNAVAILABLE` in the standard error shape |
+
+Neither reveals versions, configuration, host names or the cause of a failure. The cause goes to the log.
 
 ## Socket events (PROPOSED, ADR-0009)
 
