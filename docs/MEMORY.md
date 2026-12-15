@@ -8,9 +8,7 @@
 
 **Iteration 0 (engineering environment) is complete.** The owner closed it on 2026-12-16; see [its log](iterations/ITERATION_00.md).
 
-**The project is ready for application development to begin with Iteration 1 (application foundation).** Its plan awaits the owner's approval. Until that is given, development is not approved: do not write application code or install packages. Do not change the MongoDB configuration.
-
-No application code exists and no npm package has been installed.
+**Iteration 1 (application foundation) is ACTIVE.** The owner approved development for its scope on 2026-12-16; see [its log](iterations/ITERATION_01.md). Anything outside that scope is not approved: no authentication, reservations, payments, Socket.IO or analytics, and no package beyond the approved list. Do not change the MongoDB configuration.
 
 ## Development environment
 
@@ -21,6 +19,7 @@ ParkUp has its own MongoDB 8.3.2 on `127.0.0.1:27018`, replica set `rs0`. On 202
 - ADR-0003: `client/` and `server/` in npm workspaces
 - ADR-0004: time-window bookings, including immediate ones
 - ADR-0005: slot lock inside a MongoDB transaction, with four amendments and a defined step order
+- ADR-0013: TypeScript in `client/` only, pinned to 6.0.x
 - ADR-0010: supporting libraries, installed only when needed; native Argon2id; test database pinned to MongoDB 8.3.2
 
 The stack (0001) and process (0002) were approved earlier. Everything else is open.
@@ -31,7 +30,7 @@ None.
 
 ## In progress
 
-None.
+Iteration 1: application foundation, on branch `feat/app-foundation`. Task status is in its log.
 
 ## Pending features
 
@@ -46,8 +45,8 @@ In suggested order; the order is not yet approved.
 
 ## Next priorities
 
-1. Owner approves the plan for Iteration 1, together with FR-SYS-1 and FR-SYS-2 (PROPOSED).
-2. Build Iteration 1: the application foundation.
+1. Build Iteration 1: the application foundation.
+2. Owner reviews and closes it.
 3. Before authentication: ADR-0007, ADR-0008 and KI-010. Before facilities and slots: KI-003 and KI-009.
 4. Before reservations: ADR-0006, ADR-0011, the policy values, the deactivation and overstay policies, and KI-004 to KI-008.
 5. Before live availability: ADR-0009. Before any deployment: ADR-0012.

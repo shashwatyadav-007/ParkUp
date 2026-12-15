@@ -15,7 +15,7 @@
 
 ## Runtime requirements
 
-- Node.js: `>=24.7.0 <25`, pinned in `package.json` `engines` when scaffolded. Native Argon2id must be confirmed on the production runtime (ADR-0010, RT-1 in [TESTING_STRATEGY.md](TESTING_STRATEGY.md#required-runtime-checks)).
+- Node.js: `>=24.15.0 <25`, set in `package.json` `engines`. ADR-0010 needs at least 24.7; the test tool jsdom needs 24.15. Native Argon2id must be confirmed on the production runtime (ADR-0010, RT-1 in [TESTING_STRATEGY.md](TESTING_STRATEGY.md#required-runtime-checks)).
 - MongoDB: a replica set in **every** environment (ADR-0005), configured as below.
 - The API host and any proxy must allow WebSocket upgrades and long-lived connections.
 - The client is static output from Vite.
@@ -23,7 +23,7 @@
 
 ## Replica-set configuration
 
-Required by ADR-0005, because a standalone server cannot run transactions. At startup the server must check that the database reports a replica set, and refuse to start if it does not.
+Required by ADR-0005, because a standalone server cannot run transactions. At startup the server checks that the database reports the replica-set name given in `MONGODB_URI` and has a writable primary, and refuses to start otherwise.
 
 Settings for reservation transactions in every environment: primary reads, read concern `snapshot`, write concern `majority`, and an explicit retry time limit.
 

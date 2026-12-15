@@ -1,6 +1,6 @@
 # ParkUp
 
-Real-time parking slot reservation. React + Vite + Tailwind CSS, Node.js + Express, MongoDB + Mongoose, Socket.IO, JWT. JavaScript, not TypeScript.
+Real-time parking slot reservation. React + Vite + Tailwind CSS, Node.js + Express, MongoDB + Mongoose, Socket.IO, JWT. TypeScript in `client/`, JavaScript in `server/` (ADR-0013).
 
 Current project state, loaded every session:
 

@@ -2,7 +2,7 @@
 
 **Purpose:** what the system must do, as numbered and testable statements. How it does so belongs in other documents.
 
-**Source column:** STATED means it comes from the project brief. APPROVED means the owner accepted it later, through the ADR named. PROPOSED means it was drafted to complete the picture and needs owner approval before implementation.
+**Source column:** STATED means it comes from the project brief. APPROVED means the owner accepted it later, through the ADR named. ACCEPTED means the owner approved it directly, on the date given. PROPOSED means it was drafted to complete the picture and needs owner approval before implementation.
 
 Delivery status is not tracked here; see [MEMORY.md](MEMORY.md).
 
@@ -12,8 +12,8 @@ Delivery status is not tracked here; see [MEMORY.md](MEMORY.md).
 
 | ID | Requirement | Source |
 |---|---|---|
-| FR-SYS-1 | A developer can install, configure, start, lint and test the client and server by following the documentation. The server refuses to start if its configuration is invalid or its database is not a replica set | PROPOSED |
-| FR-SYS-2 | The server reports whether it is running, and whether it is ready to serve requests | PROPOSED |
+| FR-SYS-1 | A developer can install, configure, start, lint and test the client and server by following the documentation. The server refuses to start if its configuration is invalid or its database is not a replica set | ACCEPTED 2026-12-16 |
+| FR-SYS-2 | The server reports whether it is running, and whether it is ready to serve requests | ACCEPTED 2026-12-16 |
 
 ### Accounts
 

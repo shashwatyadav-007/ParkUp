@@ -23,7 +23,7 @@
 
 | ADR | Title | Status | Blocks |
 |---|---|---|---|
-| 0001 | Technology stack | ACCEPTED 2026-12-16 | - |
+| 0001 | Technology stack | ACCEPTED 2026-12-16; frontend language superseded by ADR-0013 | - |
 | 0002 | Documentation-driven process with ADR governance | ACCEPTED 2026-12-16 | - |
 | 0003 | Repository layout and layered monolith | ACCEPTED 2026-12-16 | - |
 | 0004 | Booking model: time windows, including immediate | ACCEPTED 2026-12-16 | - |
@@ -35,6 +35,7 @@
 | 0010 | Supporting libraries, installed in stages | ACCEPTED 2026-12-16 | - |
 | 0011 | Payments in scope? | PENDING APPROVAL | Reservation states |
 | 0012 | Hosting and environments | PENDING APPROVAL | Deployment |
+| 0013 | TypeScript for the frontend | ACCEPTED 2026-12-16 | - |
 
 The numeric booking policies (hold length, grace period and so on) also await approval. They are listed in [BOOKING_RULES.md §7](BOOKING_RULES.md#7-policy-parameters).
 
@@ -42,7 +43,7 @@ The numeric booking policies (hold length, grace period and so on) also await ap
 
 ## ADR-0001: Technology stack
 
-**Status:** ACCEPTED 2026-12-16 (stated in the project brief)
+**Status:** ACCEPTED 2026-12-16 (stated in the project brief). The frontend language is SUPERSEDED BY ADR-0013; everything else stands.
 
 **Decision:** JavaScript throughout. React + Vite + Tailwind CSS on the client; Node.js + Express on the server; MongoDB through Mongoose; Socket.IO for real-time updates; JWT for authentication.
 
@@ -226,3 +227,18 @@ Not yet tried: the Node.js driver, Mongoose, failover between nodes, and a lost 
 **Question:** Where do the client, API and database run, and is there a staging environment?
 
 **Constraints:** the API host must support long-lived WebSocket connections; the database must be a replica set (ADR-0005); the runtime must support native Argon2id (ADR-0010); client and API on the same site simplifies ADR-0007.
+
+## ADR-0013: TypeScript for the frontend
+
+**Status:** ACCEPTED 2026-12-16 (approved by the owner). Supersedes only the frontend-language part of ADR-0001.
+
+**Context:** ADR-0001 chose JavaScript for both parts. The client consumes a documented API whose responses, error codes and events must be handled exactly, and mistakes there are easy to make and late to surface.
+
+**Options:**
+- **A. TypeScript in `client/`, JavaScript in `server/`.** The compiler checks how the client uses API shapes; the server stays as decided. Two languages in one repository, and API types are written by hand.
+- B. JavaScript in both, as in ADR-0001. One language, no type check.
+- C. TypeScript in both. Shared types would be possible, but it changes the server's decided language and adds a server build step.
+
+**Decision:** A. TypeScript is pinned to 6.0.x in `package.json` and the lockfile, in strict mode.
+
+**Consequences:** Types describe what the API should return, not what it did return, so responses are still checked at the boundary. TypeScript 7 waits until the TypeScript ESLint tooling supports it: version 8.76 accepts only versions below 6.1 (npm registry, 2026-12-16).

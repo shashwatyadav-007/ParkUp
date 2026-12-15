@@ -2,7 +2,7 @@
 
 **Purpose:** the contract between client and server: REST conventions, endpoints, error codes and socket events.
 
-**Status:** The conventions are engineering standards. The endpoints and events are PROPOSED; none is implemented.
+**Status:** The conventions are engineering standards. The health checks are ACCEPTED (FR-SYS-2). All other endpoints and events are PROPOSED, and none of those is implemented.
 
 ## REST conventions
 
@@ -78,12 +78,14 @@ Document request and response bodies here for each other endpoint when its featu
 
 ## Health checks
 
-PROPOSED (FR-SYS-2). Outside `/api/v1`, because hosting tools call them and they do not change with the API version. Public.
+ACCEPTED (FR-SYS-2). Outside `/api/v1`, because hosting tools call them and they do not change with the API version. Public.
 
 | Endpoint | Checks | Success | Failure |
 |---|---|---|---|
 | `GET /health/live` | The process is running; does not touch the database | `200` with `{ "data": { "status": "ok" } }` | No response |
-| `GET /health/ready` | The database answers and can accept writes | `200` with `{ "data": { "status": "ready" } }` | `503 SERVICE_UNAVAILABLE` in the standard error shape |
+| `GET /health/ready` | The configured replica set is reachable and reports a writable primary | `200` with `{ "data": { "status": "ready" } }` | `503 SERVICE_UNAVAILABLE` in the standard error shape, within three seconds |
+
+The readiness check only asks the database for its state. It writes nothing, so it does **not** show that the configured database user has permission to write.
 
 Neither reveals versions, configuration, host names or the cause of a failure. The cause goes to the log.
 

@@ -19,7 +19,7 @@ The API and Socket.IO share one HTTP server and one Node.js process at first.
 
 ## Layout
 
-npm workspaces: the root `package.json` and lockfile cover both `client` and `server`. Folders are created when first needed.
+The client is TypeScript (ADR-0013) and the server is JavaScript (ADR-0001). npm workspaces: the root `package.json` and lockfile cover both `client` and `server`. Folders are created when first needed.
 
 ```
 package.json

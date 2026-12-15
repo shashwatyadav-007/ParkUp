@@ -4,17 +4,26 @@
 
 Approved libraries, and when each may be installed, are in ADR-0010.
 
-## 1. JavaScript
+## 1. JavaScript and TypeScript
+
+The server is JavaScript and the client is TypeScript (ADR-0013). These rules apply to both.
 
 - ES modules, `const` by default, `===`, `async`/`await` rather than promise chains.
 - Names: `camelCase` for values and functions, `PascalCase` for components and classes, `UPPER_SNAKE_CASE` for constants. Booleans read as questions: `isActive`, `hasExpired`.
-- Files: `PascalCase.jsx` for components, `useThing.js` for hooks, `reservation.service.js` for server modules.
+- Files: `PascalCase.tsx` for components, `useThing.ts` for hooks, `reservation.service.js` for server modules.
 - Named exports only, except where a tool requires a default.
 - A function does one thing. Return early instead of nesting. Past three parameters, take an object.
 - No magic values: booking policies come from configuration.
 - Comments explain why, not what. No commented-out code. A `TODO` carries a KNOWN_ISSUES ID.
 - Document exported service functions with JSDoc, including the errors they throw.
 - Never leave a promise unhandled.
+
+### TypeScript (client only)
+
+- Strict mode stays on. No `any`, and no `@ts-ignore`; use `unknown` and narrow it.
+- Treat data from the network as `unknown` until it has been checked. A type assertion is not a check.
+- Model states as discriminated unions, so that an unhandled state fails to compile.
+- Type component props and exported functions. Let inference handle the rest.
 
 ## 2. React
 
