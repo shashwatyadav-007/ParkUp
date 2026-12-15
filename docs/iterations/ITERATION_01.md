@@ -27,8 +27,8 @@ Any other package needs the owner's approval. TanStack Query is deferred to the 
 | 1. Workspace and tooling | FR-SYS-1 | Done | `c0cbf23` |
 | 2. Server configuration and middleware | FR-SYS-1 | Done | `9f1f5ad` |
 | 3. MongoDB and Mongoose | FR-SYS-1 | Done | `1d293a5` |
-| 4. Health endpoints | FR-SYS-2 | Done | Pending |
-| 5. Server tests | FR-SYS-1, FR-SYS-2 | Not started | |
+| 4. Health endpoints | FR-SYS-2 | Done | `f417a6f` |
+| 5. Server tests | FR-SYS-1, FR-SYS-2 | Done | Pending |
 | 6. Frontend foundation | FR-SYS-1 | Not started | |
 | 7. Status page and component tests | FR-SYS-2 | Not started | |
 | 8. README, documentation and review | FR-SYS-1 | Not started | |
@@ -57,6 +57,10 @@ Format check, lint, type check, tests and build all pass, and the code review ha
 None.
 
 ## Discoveries
+
+- mongodb-memory-server 12 runs MongoDB 8.3.2 as a replica set, with working transactions through Mongoose.
+- Restarting a whole replica set through that library fails at random, because it also reconfigures the set. The test helper restarts only the server process. Found because one run in three failed, not by the first passing run.
+- MongoDB fail points work in the test server, which CT-14 will need.
 
 ## Lessons learned
 

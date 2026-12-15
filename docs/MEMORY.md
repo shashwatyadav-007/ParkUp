@@ -53,13 +53,11 @@ In suggested order; the order is not yet approved.
 
 ## Not yet verified
 
-- None of the required tests (CT-1 to CT-20, RT-1, RT-2) has been written or run.
+- CT-1 to CT-20 and RT-1 have not been written or run. RT-2 passes.
 - The slot lock through the real Node.js driver and Mongoose, during failover, and with a lost commit response.
 - Whether Mongoose's `connection.transaction()` passes on a retry time limit. Its published types do not list one; the driver's `withTransaction` accepts `timeoutMS`.
 - MongoDB Compass connecting to the ParkUp instance on port 27018.
-- The application connection string, through the Node.js driver or Mongoose.
 - The documented shutdown command, and the replica set returning to PRIMARY after a restart.
-- mongodb-memory-server starting MongoDB 8.3.2.
 - Native Argon2id on the production runtime.
 
 ## Technical knowledge
@@ -71,6 +69,7 @@ Verified facts that are easy to get wrong. Add the date and how it was verified.
 - The Node.js driver retries a transaction for up to 120 seconds by default, and does not retry duplicate-key errors. (2026-12-16, driver source)
 - Node.js 24.19.0 on the development machine has working native Argon2id; it was added in 24.7.0. (2026-12-16, RFC 9106 vector; Node.js documentation)
 - MongoDB transactions need a replica set. ParkUp's instance on port 27018 is one; the server on port 27017 is standalone. (2026-12-16, both servers queried)
+- The server connects to the ParkUp instance through Mongoose 9.13 and Node.js driver 7.9, and mongodb-memory-server runs MongoDB 8.3.2 with working transactions. (2026-12-16, server run and RT-2)
 - TTL deletion runs about every 60 seconds with no timing guarantee. (2026-12-16, MongoDB manual)
 - Socket.IO delivers at most once by default. (2026-12-16, Socket.IO documentation)
 - Parallel operations inside a Mongoose transaction are undefined behaviour. (2026-12-16, Mongoose documentation)

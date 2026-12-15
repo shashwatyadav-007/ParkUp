@@ -2,7 +2,7 @@
 
 **Purpose:** what must be tested, at which level, and the bar for passing.
 
-**Status:** Required coverage is an engineering standard. Tools are ACCEPTED (ADR-0010) but not installed. **No test exists yet: nothing below has been written or run.**
+**Status:** Required coverage is an engineering standard. Tools are ACCEPTED (ADR-0010) and installed in stages. The server foundation and RT-2 have tests that run and pass. **No concurrency test (CT) and no RT-1 test has been written or run.**
 
 ## Levels
 
@@ -119,6 +119,7 @@ Slot authorization, for **both** deactivating and reactivating: an operator of a
 
 ## Practices
 
+- Tests never use a real database. A guard refuses every connection except to a temporary server that the test started itself; ports 27017 and 27018 can never be allowed. Do not bypass it.
 - Tests are independent, run in any order, and create their own data.
 - Control time with an injected clock. Do not use `sleep`; wait for a condition.
 - A bug fix starts with a test that fails because of the bug.
@@ -131,4 +132,16 @@ PROPOSED: 80% line coverage on the server overall, and 100% branch coverage for 
 
 ## Commands
 
-To be recorded here when the project is scaffolded. None exist yet.
+Run from the repository root.
+
+| Command | Runs |
+|---|---|
+| `npm test` | All tests in every workspace |
+| `npm test --workspace server` | Server tests only |
+| `npm test --workspace server -- src/app.test.js` | One file |
+
+Unit tests sit beside the code they test. Server integration tests are in `server/tests/integration/`.
+
+Tests run in random order and print their seed. To repeat an order, add `-- --sequence.seed=<seed>`.
+
+The first run downloads MongoDB 8.3.2 (about 880 MB) into a cache in the user's home folder. Later runs reuse it.
