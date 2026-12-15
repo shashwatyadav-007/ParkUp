@@ -23,8 +23,8 @@ Any other package needs the owner's approval. TanStack Query is deferred to the 
 
 | Task | Requirement | Status | Commit |
 |---|---|---|---|
-| 0. Decisions, log and branch | - | Done | This commit |
-| 1. Workspace and tooling | FR-SYS-1 | Not started | |
+| 0. Decisions, log and branch | - | Done | `40c5fcf` |
+| 1. Workspace and tooling | FR-SYS-1 | Done | Pending |
 | 2. Server configuration and middleware | FR-SYS-1 | Not started | |
 | 3. MongoDB and Mongoose | FR-SYS-1 | Not started | |
 | 4. Health endpoints | FR-SYS-2 | Not started | |

@@ -1,0 +1,7 @@
+# Prose is formatted by hand.
+*.md
+
+.claude/
+coverage/
+dist/
+package-lock.json
