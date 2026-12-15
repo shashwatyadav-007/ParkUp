@@ -30,7 +30,7 @@ Any other package needs the owner's approval. TanStack Query is deferred to the 
 | 4. Health endpoints | FR-SYS-2 | Done | `f417a6f` |
 | 5. Server tests | FR-SYS-1, FR-SYS-2 | Done | `9425a40`, `c8a064c` |
 | 6. Frontend foundation | FR-SYS-1 | Done | `14b0a71` |
-| 7. Status page and component tests | FR-SYS-2 | Done | Pending |
+| 7. Status page and component tests | FR-SYS-2 | Done | `8df74e6` |
 | 8. README, documentation and review | FR-SYS-1 | Not started | |
 
 **Excluded:** authentication, users, facilities, reservations, payments, Socket.IO, analytics, database models, deployment and CI. No concurrency test applies, because no reservation or slot code exists.

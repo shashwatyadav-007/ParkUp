@@ -2,7 +2,9 @@
 
 **Purpose:** the system's parts, their responsibilities, and how data moves between them.
 
-**Status:** The stack is ACCEPTED (ADR-0001). The layout, layers and reservation flow are ACCEPTED (ADR-0003, ADR-0005). The real-time model (ADR-0009) and the expiry sweeper (ADR-0006) are PROPOSED. Nothing here has been built.
+**Status:** The stack is ACCEPTED (ADR-0001). The layout, layers and reservation flow are ACCEPTED (ADR-0003, ADR-0005). The real-time model (ADR-0009) and the expiry sweeper (ADR-0006) are PROPOSED.
+
+**Built so far:** the workspaces, the server's configuration, database connection, logging, error handling and health module, and the client's status page. Everything else here describes what is planned.
 
 ## System context
 

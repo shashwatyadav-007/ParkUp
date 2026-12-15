@@ -2,7 +2,7 @@
 
 **Purpose:** environments, configuration and runtime requirements. The procedure for deploying is in the `deployment` skill.
 
-**Status:** The local development database is set up ([below](#local-development)); the application itself does not exist yet. Hosting, staging and production are PENDING APPROVAL (ADR-0012), and none of them exists.
+**Status:** The local development database is set up ([below](#local-development)); the application foundation runs against it. Hosting, staging and production are PENDING APPROVAL (ADR-0012), and none of them exists.
 
 ## Environments
 
@@ -86,14 +86,16 @@ A one-member replica set started by mongodb-memory-server, pinned as described i
 - Rehearse a failover while reservations are being made. No confirmed reservation may be lost.
 - Hosting is undecided (ADR-0012). A managed service must support multi-document transactions.
 
-## Configuration (PROPOSED names)
+## Configuration
+
+The JWT names are PROPOSED and not read yet. The server checks the others at startup and refuses to start if one is missing or invalid. Development and build of the client do the same for `VITE_API_URL`.
 
 | Variable | Used by | Secret |
 |---|---|---|
-| `NODE_ENV`, `PORT`, `LOG_LEVEL` | Server | No |
-| `MONGODB_URI` | Server | Yes |
+| `NODE_ENV` (default `development`), `PORT` (default 4000), `LOG_LEVEL` (default `info`) | Server | No |
+| `MONGODB_URI`, with a database name and `replicaSet` | Server | Yes |
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | Server | Yes |
-| `CLIENT_ORIGIN` | Server, for CORS | No |
+| `CLIENT_ORIGIN`, with no path or trailing slash | Server, for CORS | No |
 | `VITE_API_URL` | Client build | No: public |
 
 Add a variable here, to `.env.example` and to the configuration schema in the same change.

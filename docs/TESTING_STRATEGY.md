@@ -2,7 +2,7 @@
 
 **Purpose:** what must be tested, at which level, and the bar for passing.
 
-**Status:** Required coverage is an engineering standard. Tools are ACCEPTED (ADR-0010) and installed in stages. The server foundation and RT-2 have tests that run and pass. **No concurrency test (CT) and no RT-1 test has been written or run.**
+**Status:** Required coverage is an engineering standard. Tools are ACCEPTED (ADR-0010) and installed in stages. The server foundation, the client status page and RT-2 have tests that run and pass. **No concurrency test (CT) and no RT-1 test has been written or run.**
 
 ## Levels
 
@@ -138,6 +138,7 @@ Run from the repository root.
 |---|---|
 | `npm test` | All tests in every workspace |
 | `npm test --workspace server` | Server tests only |
+| `npm test --workspace client` | Client tests only |
 | `npm test --workspace server -- src/app.test.js` | One file |
 
 Unit tests sit beside the code they test. Server integration tests are in `server/tests/integration/`.

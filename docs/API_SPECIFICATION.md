@@ -2,7 +2,7 @@
 
 **Purpose:** the contract between client and server: REST conventions, endpoints, error codes and socket events.
 
-**Status:** The conventions are engineering standards. The health checks are ACCEPTED (FR-SYS-2). All other endpoints and events are PROPOSED, and none of those is implemented.
+**Status:** The conventions are engineering standards. The health checks are ACCEPTED (FR-SYS-2) and implemented. All other endpoints and events are PROPOSED, and none of those is implemented.
 
 ## REST conventions
 
@@ -11,6 +11,7 @@
 - JSON fields are camelCase. Times are ISO 8601 in UTC. Identifiers are strings named `id`.
 - Lists are always paginated: `?page=1&limit=20`, with `limit` capped at 100.
 - Unknown body fields are rejected.
+- Every response carries its request ID in the `X-Request-Id` header.
 
 ### Responses
 

@@ -8,4 +8,6 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions: [Semantic Vers
 
 ### Added
 
-- Engineering documentation and Claude Code environment. No application functionality exists yet.
+- Server with validated configuration, a replica-set check at startup, and liveness and readiness endpoints.
+- Client page showing live server and database status.
+- Engineering documentation and Claude Code environment.
