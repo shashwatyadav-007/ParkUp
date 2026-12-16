@@ -1,5 +1,5 @@
 import { once } from 'node:events';
-import { createServer } from 'node:net';
+import { connect, createServer } from 'node:net';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -192,10 +192,29 @@ describe('startup', () => {
 
 describe('shutdown', () => {
   it('stops listening and disconnects from the database', async () => {
-    await startServer();
+    const appName = 'shutdown-test';
+    await startServer(`${database.uri}&appName=${appName}`);
     const { port } = running;
-    await running.stop();
-    running = undefined;
+    // A second client, because this process and its connections outlive the server.
+    const observer = await new mongoose.mongo.MongoClient(database.uri).connect();
+    const connections = () =>
+      observer
+        .db('admin')
+        .aggregate([
+          { $currentOp: { allUsers: true, idleConnections: true } },
+          { $match: { appName } },
+        ])
+        .toArray();
+    try {
+      expect(await connections()).not.toEqual([]);
+      const silent = connect(port, '127.0.0.1').on('error', () => undefined);
+      await once(silent, 'connect');
+      await running.stop();
+      running = undefined;
+      await vi.waitFor(async () => expect(await connections()).toEqual([]));
+    } finally {
+      await observer.close();
+    }
     await expect(fetch(`http://127.0.0.1:${port}/health/live`)).rejects.toThrow();
     expect(mongoose.connection.readyState).toBe(mongoose.ConnectionStates.disconnected);
   });

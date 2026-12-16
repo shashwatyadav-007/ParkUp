@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 
 import { createApp } from './app.js';
 import { connectDatabase } from './config/database.js';
+import { prepareGracefulClose } from './utils/gracefulClose.js';
 
 async function listen(server, { host, port }) {
   server.listen({ host, port });
@@ -19,6 +20,7 @@ async function listen(server, { host, port }) {
 export async function start({ config, logger }) {
   const database = await connectDatabase({ config, logger });
   const server = createServer(createApp({ config, logger, isDatabaseReady: database.isReady }));
+  const closeServer = prepareGracefulClose(server, logger);
 
   let address;
   try {
@@ -33,10 +35,7 @@ export async function start({ config, logger }) {
   return {
     port,
     async stop() {
-      const closed = once(server, 'close');
-      server.close();
-      server.closeIdleConnections();
-      await closed;
+      await closeServer();
       await database.disconnect();
       logger.info('Server has stopped');
     },
