@@ -8,11 +8,11 @@
 
 **Iteration 0 (engineering environment) is complete.** The owner closed it on 2026-12-16; see [its log](iterations/ITERATION_00.md).
 
-**Iteration 1 (application foundation) is built and awaits the owner's review.** It is on branch `feat/app-foundation`, not pushed or merged; see [its log](iterations/ITERATION_01.md). Anything outside that scope is not approved: no authentication, reservations, payments, Socket.IO or analytics, and no package beyond the approved list. Do not change the MongoDB configuration.
+**Iteration 1 (application foundation) is built. An independent review requires one change before merging.** It is on branch `feat/app-foundation`, not pushed or merged; see [its log](iterations/ITERATION_01.md). Anything outside that scope is not approved: no authentication, reservations, payments, Socket.IO or analytics, and no package beyond the approved list. Do not change the MongoDB configuration.
 
 ## Development environment
 
-ParkUp has its own MongoDB 8.3.2 on `127.0.0.1:27018`, replica set `rs0`. On 2026-12-16 it reached PRIMARY, and transaction commit and rollback tests passed using a throwaway script. It must be started by hand after a reboot; see [DEPLOYMENT.md](DEPLOYMENT.md#local-development). The MongoDB service on port 27017 is not ParkUp's: leave it alone.
+ParkUp has its own MongoDB 8.3.2 on `127.0.0.1:27018`, replica set `rs0`. On 2026-12-16 it reached PRIMARY, and transaction commit and rollback tests passed using a throwaway script. On the same day it was shut down cleanly and started again: it returned to PRIMARY by itself with its data intact, and a running ParkUp server reconnected without a restart. It must be started by hand after a reboot; see [DEPLOYMENT.md](DEPLOYMENT.md#local-development). The MongoDB service on port 27017 is not ParkUp's: leave it alone.
 
 ## Approved decisions
 
@@ -30,7 +30,7 @@ The stack (0001) and process (0002) were approved earlier. Everything else is op
 
 ## In progress
 
-None. Iteration 1 awaits review.
+Iteration 1: the independent review's findings, one major and four minor, are open in [its log](iterations/ITERATION_01.md#independent-review-2026-12-16).
 
 ## Pending features
 
@@ -44,7 +44,7 @@ In suggested order; the order is not yet approved.
 
 ## Next priorities
 
-1. Owner reviews Iteration 1, then decides on merging and closing it.
+1. Owner decides on the review findings, then on merging and closing Iteration 1.
 2. Plan Iteration 2.
 3. Before authentication: ADR-0007, ADR-0008 and KI-010. Before facilities and slots: KI-003 and KI-009.
 4. Before reservations: ADR-0006, ADR-0011, the policy values, the deactivation and overstay policies, and KI-004 to KI-008.
@@ -56,7 +56,7 @@ In suggested order; the order is not yet approved.
 - The slot lock through the real Node.js driver and Mongoose, during failover, and with a lost commit response.
 - Whether Mongoose's `connection.transaction()` passes on a retry time limit. Its published types do not list one; the driver's `withTransaction` accepts `timeoutMS`.
 - MongoDB Compass connecting to the ParkUp instance on port 27018.
-- The documented shutdown command, and the replica set returning to PRIMARY after a restart.
+- The documented shutdown command typed in Compass. The same server command, sent by a script, works.
 - Native Argon2id on the production runtime.
 
 ## Technical knowledge
