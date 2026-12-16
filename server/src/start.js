@@ -4,10 +4,10 @@ import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { connectDatabase } from './config/database.js';
 
-async function listen(server, port) {
-  server.listen(port);
+async function listen(server, { host, port }) {
+  server.listen({ host, port });
   await once(server, 'listening');
-  return server.address().port;
+  return server.address();
 }
 
 /**
@@ -20,14 +20,15 @@ export async function start({ config, logger }) {
   const database = await connectDatabase({ config, logger });
   const server = createServer(createApp({ config, logger, isDatabaseReady: database.isReady }));
 
-  let port;
+  let address;
   try {
-    port = await listen(server, config.port);
+    address = await listen(server, config);
   } catch (error) {
     await database.disconnect();
     throw error;
   }
-  logger.info({ port }, 'Server is listening');
+  const { port } = address;
+  logger.info({ address: address.address, port }, 'Server is listening');
 
   return {
     port,

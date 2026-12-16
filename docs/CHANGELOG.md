@@ -9,5 +9,6 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions: [Semantic Vers
 ### Added
 
 - Server with validated configuration, a replica-set check at startup, and liveness and readiness endpoints.
+- `HOST` setting. The server accepts connections only from its own machine unless this is changed.
 - Client page showing live server and database status.
 - Engineering documentation and Claude Code environment.

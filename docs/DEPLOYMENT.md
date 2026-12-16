@@ -93,10 +93,13 @@ The JWT names are PROPOSED and not read yet. The server checks the others at sta
 | Variable | Used by | Secret |
 |---|---|---|
 | `NODE_ENV` (default `development`), `PORT` (default 4000), `LOG_LEVEL` (default `info`) | Server | No |
+| `HOST`, the IP address to listen on (default `127.0.0.1`, this machine only) | Server | No |
 | `MONGODB_URI`, with a database name and `replicaSet` | Server | Yes |
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | Server | Yes |
 | `CLIENT_ORIGIN`, with no path or trailing slash | Server, for CORS | No |
 | `VITE_API_URL` | Client build | No: public |
+
+With the default `HOST`, no other machine can reach the server. Keep it that way in development. An environment that must accept outside connections has to set `HOST` on purpose; which value is part of the hosting decision (ADR-0012).
 
 Add a variable here, to `.env.example` and to the configuration schema in the same change.
 

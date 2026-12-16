@@ -1,3 +1,5 @@
+import { isIP } from 'node:net';
+
 import { z } from 'zod';
 
 /** Raised when the environment is unusable. Names settings, never their values. */
@@ -26,6 +28,11 @@ const schema = z.object({
   NODE_ENV: z
     .enum(ENVIRONMENTS, { error: `must be one of ${ENVIRONMENTS.join(', ')}` })
     .default('development'),
+  // Reachable only from this machine unless the environment says otherwise.
+  HOST: z
+    .string()
+    .default('127.0.0.1')
+    .refine((value) => isIP(value) !== 0, { error: 'must be an IP address' }),
   PORT: z
     .string()
     .default('4000')
@@ -74,6 +81,7 @@ export function loadConfig(env = process.env) {
   const { data } = result;
   return Object.freeze({
     environment: data.NODE_ENV,
+    host: data.HOST,
     port: data.PORT,
     logLevel: data.LOG_LEVEL,
     clientOrigin: data.CLIENT_ORIGIN,

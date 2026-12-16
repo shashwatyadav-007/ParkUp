@@ -101,6 +101,12 @@ describe('readiness', () => {
 });
 
 describe('startup', () => {
+  it('listens only on this machine by default', async () => {
+    const { lines } = await startServer();
+    const listening = lines.find((line) => line.msg === 'Server is listening');
+    expect(listening).toMatchObject({ address: '127.0.0.1', port: running.port });
+  });
+
   const unusable = /Could not use the MongoDB replica set/;
 
   async function expectRefusal(uri) {
@@ -129,7 +135,7 @@ describe('startup', () => {
   });
 
   it('releases the database when its port is taken', async () => {
-    const blocker = createServer().listen(0);
+    const blocker = createServer().listen(0, '127.0.0.1');
     await once(blocker, 'listening');
     const config = { ...testConfig(database.uri), port: blocker.address().port };
     try {

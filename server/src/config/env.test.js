@@ -21,6 +21,7 @@ describe('loadConfig', () => {
   it('applies defaults and reads the database settings', () => {
     expect(loadConfig(valid)).toEqual({
       environment: 'development',
+      host: '127.0.0.1',
       port: 4000,
       logLevel: 'info',
       clientOrigin: 'http://localhost:5173',
@@ -33,6 +34,10 @@ describe('loadConfig', () => {
     expect(loadConfig({ ...valid, MONGODB_URI: uri }).mongodb.replicaSet).toBe('rs0');
   });
 
+  it.each(['0.0.0.0', '::1'])('accepts HOST=%s', (HOST) => {
+    expect(loadConfig({ ...valid, HOST }).host).toBe(HOST);
+  });
+
   it('names every missing setting at once', () => {
     expect(problemsFor({ CLIENT_ORIGIN: undefined, MONGODB_URI: undefined })).toEqual([
       'CLIENT_ORIGIN is required',
@@ -41,6 +46,9 @@ describe('loadConfig', () => {
   });
 
   it.each([
+    ['HOST', ''],
+    ['HOST', 'localhost'],
+    ['HOST', '127.0.0.1:4000'],
     ['PORT', '0'],
     ['PORT', '65536'],
     ['PORT', '40.5'],
@@ -65,10 +73,11 @@ describe('loadConfig', () => {
     const problems = problemsFor({
       MONGODB_URI: 'mongodb://admin:hunter2@db.internal/parkup',
       LOG_LEVEL: 'hunter2',
+      HOST: 'hunter2',
       PORT: 'hunter2',
       CLIENT_ORIGIN: 'hunter2',
     });
-    expect(problems).toHaveLength(4);
+    expect(problems).toHaveLength(5);
     expect(problems.join()).not.toMatch(/hunter2|db\.internal/);
   });
 });
