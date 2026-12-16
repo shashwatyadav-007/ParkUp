@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { neverAnswer } from '../../../tests/neverAnswer';
+import { REQUEST_TIMEOUT_MS } from '../../services/http';
 import { SystemStatus } from './SystemStatus';
 import { RECHECK_AFTER_MS } from './useServerStatus';
 
@@ -99,6 +101,63 @@ describe('SystemStatus', () => {
     await act(() => vi.advanceTimersByTimeAsync(1));
     expect(fetchStub).toHaveBeenCalledTimes(2);
     expect(summary()).toMatch(/did not answer/);
+  });
+
+  describe('when the server accepts a request but never answers', () => {
+    const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+    function useFakeTimeouts() {
+      vi.useFakeTimers();
+      // Fake timers do not control the original. http.test.ts covers that one.
+      vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+        const controller = new AbortController();
+        setTimeout(() => {
+          controller.abort(new DOMException('Timed out', 'TimeoutError'));
+        }, ms);
+        return controller.signal;
+      });
+    }
+
+    it('stops showing that it is checking, says so, and recovers by itself', async () => {
+      useFakeTimeouts();
+      const fetchStub = stubFetch(neverAnswer);
+      render(<SystemStatus />);
+      await advance(REQUEST_TIMEOUT_MS - 1);
+      expect(summary()).toBe('Checking the server…');
+      await advance(1);
+      expect(summary()).toMatch(/did not answer/);
+      expect(valueOf('Server')).toContain('Unreachable');
+      expect(valueOf('Database')).toContain('Unknown');
+      expect(screen.queryByText(/Checking/)).toBeNull();
+
+      fetchStub.mockImplementation(() => Promise.resolve(ready()));
+      await advance(RECHECK_AFTER_MS);
+      expect(summary()).toBe('Everything is working.');
+      expect(valueOf('Server')).toContain('Running');
+    });
+
+    it('does not keep showing an earlier healthy state', async () => {
+      useFakeTimeouts();
+      const fetchStub = stubFetch(() => Promise.resolve(ready()));
+      render(<SystemStatus />);
+      await advance(0);
+      expect(summary()).toBe('Everything is working.');
+      fetchStub.mockImplementation(neverAnswer);
+      await advance(RECHECK_AFTER_MS + REQUEST_TIMEOUT_MS);
+      expect(summary()).toMatch(/did not answer/);
+    });
+
+    it('recovers when asked to check again', async () => {
+      useFakeTimeouts();
+      const fetchStub = stubFetch(neverAnswer);
+      render(<SystemStatus />);
+      await advance(REQUEST_TIMEOUT_MS);
+      fetchStub.mockImplementation(() => Promise.resolve(ready()));
+      fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+      expect(summary()).toBe('Checking the server…');
+      await advance(0);
+      expect(summary()).toBe('Everything is working.');
+    });
   });
 
   it('cancels its request and stops checking when removed', async () => {
