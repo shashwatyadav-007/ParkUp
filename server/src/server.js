@@ -45,5 +45,7 @@ try {
   } else {
     logger.fatal({ err: error }, 'The server did not start');
   }
-  process.exitCode = 1;
+  // Exit now: a half-open database connection could keep the process alive, neither
+  // running nor restarted.
+  process.exit(1);
 }

@@ -142,16 +142,45 @@ describe('startup', () => {
     }
   });
 
-  it('exits with an error that names the settings when nothing is configured', async () => {
+  // Runs the real entry point with only the given settings, so that nothing from this
+  // machine or its .env file can leak in.
+  async function runEntryPoint(env) {
     const entry = fileURLToPath(new URL('../../src/server.js', import.meta.url));
-    // An empty environment, so that nothing from this machine or .env can leak in.
-    const child = spawn(process.execPath, [entry], { env: {} });
+    const began = performance.now();
+    const child = spawn(process.execPath, [entry], { env });
     let output = '';
     child.stdout.on('data', (chunk) => (output += chunk));
     const [exitCode] = await once(child, 'close');
+    return { exitCode, output, elapsedMs: performance.now() - began };
+  }
+
+  it('exits with an error that names the settings when nothing is configured', async () => {
+    const { exitCode, output } = await runEntryPoint({});
     expect(exitCode).toBe(1);
     expect(output).toContain('CLIENT_ORIGIN is required');
     expect(output).toContain('MONGODB_URI is required');
+  });
+
+  it('exits promptly when the database accepts connections but never answers', async () => {
+    const silent = createServer().listen(await allowFreePort(), '127.0.0.1');
+    await once(silent, 'listening');
+    const sockets = new Set();
+    silent.on('connection', (socket) => {
+      sockets.add(socket);
+      socket.on('error', () => undefined);
+    });
+    try {
+      const { exitCode, output, elapsedMs } = await runEntryPoint({
+        CLIENT_ORIGIN: 'http://client.test',
+        MONGODB_URI: uriFor(silent.address().port),
+      });
+      expect(exitCode).toBe(1);
+      expect(output).toMatch(unusable);
+      expect(elapsedMs).toBeLessThan(12_000);
+    } finally {
+      for (const socket of sockets) socket.destroy();
+      silent.close();
+    }
   });
 });
 
