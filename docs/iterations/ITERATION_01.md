@@ -1,6 +1,6 @@
 # Iteration 01: application foundation
 
-**Status:** ACTIVE. All tasks are done. The [independent review](#independent-review-2026-12-16) requires a change before merging
+**Status:** ACTIVE. All tasks are done. The findings of both [independent reviews](#independent-review-2026-12-16) are fixed; awaiting the owner's decision on merging
 **Opened:** 2026-12-16  **Closed:** -
 **Branch:** `feat/app-foundation`, from `24ee0b8`
 
@@ -51,7 +51,7 @@ Any other package needs the owner's approval. TanStack Query is deferred to the 
 | 9 | The status page shows loading, ready, database unavailable and server unreachable correctly | Yes | `SystemStatus.test.tsx`; ready, database unavailable and server unreachable also seen in Chrome |
 | 10 | Tests use their own database and refuse to run against ports 27017 or 27018, or the development database | Yes | `databaseGuard.test.js`. The guard allows only addresses that a test started. Tests that run the real entry point as a separate process are outside the guard; they are given explicit settings and no `.env` |
 
-Format check, lint, type check, tests and build all pass. The independent review has one open major finding.
+Format check, lint, type check, tests and build all pass. The major findings of the independent reviews are fixed.
 
 ## Author's code review (2026-12-16)
 
@@ -89,7 +89,7 @@ The server was not restarted and `rs.initiate()` was not run. The replica set re
 
 ## Independent review (2026-12-16)
 
-Done by the `code-reviewer` agent on the whole branch at `b46ad19`, without the author's conclusions. **Verdict: changes required.** No blocker. Nothing below is fixed yet; the owner decides.
+Done by the `code-reviewer` agent on the whole branch at `b46ad19`, without the author's conclusions. **Verdict: changes required.** No blocker. All five are fixed, in `cd41f6f`, `407cc1e`, `960b9db` and `690b31f`.
 
 | # | Severity | Finding | Reproduced |
 |---|---|---|---|
@@ -100,6 +100,8 @@ Done by the `code-reviewer` agent on the whole branch at `b46ad19`, without the 
 | 5 | Minor | `npm run preview` in `client/` uses port 4173, which CORS refuses | By reading |
 
 A sixth, minor finding was that this log was out of date; it is corrected here. No defect was found in environment validation, CORS and security headers, error handling, or test isolation.
+
+**Second review,** of those fixes, by the same agent: one major finding. During shutdown, a finished answer could close a connection that still had queued requests, losing the last answer. Fixed with a regression test that failed first. The reviewer has not looked at this last fix.
 
 ## Scope changes
 

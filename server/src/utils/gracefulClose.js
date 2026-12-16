@@ -17,7 +17,7 @@ const ACTIVE_LIMIT_MS = 8_000;
 export function prepareGracefulClose(server, logger) {
   const sockets = new Set();
   const requests = new Set();
-  let closeUnused = () => undefined;
+  let isClosing = false;
 
   server.on('connection', (socket) => {
     sockets.add(socket);
@@ -27,8 +27,12 @@ export function prepareGracefulClose(server, logger) {
     requests.add(req);
     res.once('close', () => {
       requests.delete(req);
-      // Otherwise the connection would be kept alive for the client's next request.
-      closeUnused();
+      if (!isClosing) return;
+      // Otherwise the connection would be kept alive for the client's next request. Only
+      // this one, and only if nothing sent on it is still waiting: closeIdleConnections()
+      // would also drop queued requests and answers that are still being sent.
+      const isWaiting = [...requests].some((other) => other.socket === req.socket);
+      if (!isWaiting) req.socket.destroy();
     });
   });
 
@@ -42,14 +46,11 @@ export function prepareGracefulClose(server, logger) {
 
   return async function close() {
     const closed = once(server, 'close');
-    closeUnused = () => server.closeIdleConnections();
+    isClosing = true;
+    // Also closes the connections that are idle now.
     server.close();
-    closeUnused();
 
-    const incompleteTimer = setTimeout(() => {
-      closeUnused = closeIncomplete;
-      closeUnused();
-    }, INCOMPLETE_LIMIT_MS);
+    const incompleteTimer = setTimeout(closeIncomplete, INCOMPLETE_LIMIT_MS);
     const activeTimer = setTimeout(() => {
       logger.warn({ requests: requests.size }, 'Closing with requests unanswered');
       server.closeAllConnections();

@@ -74,6 +74,19 @@ describe('prepareGracefulClose', () => {
     expect(await closing).toBeLessThan(1_500);
   });
 
+  it('answers every request already sent on one connection', async () => {
+    const delays = { '/slow': 200, '/fast': 0, '/slower': 400 };
+    const { timeToClose, send } = await listen((req, res) => {
+      setTimeout(() => res.end(`answer to ${req.url}`), delays[req.url]);
+    });
+    const requests = Object.keys(delays).map(
+      (path) => `GET ${path} HTTP/1.1\r\nHost: server.test\r\n\r\n`,
+    );
+    const { answer } = await send(requests.join(''));
+    expect(await timeToClose()).toBeLessThan(1_500);
+    expect(await answer).toMatch(/to \/slow[^e][^]*to \/fast[^]*to \/slower/);
+  });
+
   it('answers a request that is completed in time', async () => {
     const { timeToClose, send } = await listen((_req, res) => res.end('done'));
     const { socket, answer } = await send('GET / HTTP/1.1\r\n');
