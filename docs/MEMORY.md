@@ -8,7 +8,7 @@
 
 **Iteration 0 (engineering environment) is complete.** The owner closed it on 2026-12-16; see [its log](iterations/ITERATION_00.md).
 
-**Iteration 1 (application foundation) is ACTIVE.** The owner approved development for its scope on 2026-12-16; see [its log](iterations/ITERATION_01.md). Anything outside that scope is not approved: no authentication, reservations, payments, Socket.IO or analytics, and no package beyond the approved list. Do not change the MongoDB configuration.
+**Iteration 1 (application foundation) is built and awaits the owner's review.** It is on branch `feat/app-foundation`, not pushed or merged; see [its log](iterations/ITERATION_01.md). Anything outside that scope is not approved: no authentication, reservations, payments, Socket.IO or analytics, and no package beyond the approved list. Do not change the MongoDB configuration.
 
 ## Development environment
 
@@ -26,27 +26,26 @@ The stack (0001) and process (0002) were approved earlier. Everything else is op
 
 ## Completed features
 
-None.
+- Application foundation (FR-SYS-1, FR-SYS-2): server with validated configuration and health checks, client status page, tests. Not merged yet.
 
 ## In progress
 
-Iteration 1: application foundation, on branch `feat/app-foundation`. Task status is in its log.
+None. Iteration 1 awaits review.
 
 ## Pending features
 
 In suggested order; the order is not yet approved.
 
-1. Project scaffold, configuration and health checks
-2. Authentication and roles
-3. Facilities and slots
-4. Reservations with double-booking prevention
-5. Live availability
-6. Operator check-in and check-out
+1. Authentication and roles
+2. Facilities and slots
+3. Reservations with double-booking prevention, together with slot deactivation
+4. Live availability
+5. Operator check-in and check-out
 
 ## Next priorities
 
-1. Build Iteration 1: the application foundation.
-2. Owner reviews and closes it.
+1. Owner reviews Iteration 1, then decides on merging and closing it.
+2. Plan Iteration 2.
 3. Before authentication: ADR-0007, ADR-0008 and KI-010. Before facilities and slots: KI-003 and KI-009.
 4. Before reservations: ADR-0006, ADR-0011, the policy values, the deactivation and overstay policies, and KI-004 to KI-008.
 5. Before live availability: ADR-0009. Before any deployment: ADR-0012.
@@ -70,12 +69,14 @@ Verified facts that are easy to get wrong. Add the date and how it was verified.
 - Node.js 24.19.0 on the development machine has working native Argon2id; it was added in 24.7.0. (2026-12-16, RFC 9106 vector; Node.js documentation)
 - MongoDB transactions need a replica set. ParkUp's instance on port 27018 is one; the server on port 27017 is standalone. (2026-12-16, both servers queried)
 - The server connects to the ParkUp instance through Mongoose 9.13 and Node.js driver 7.9, and mongodb-memory-server runs MongoDB 8.3.2 with working transactions. (2026-12-16, server run and RT-2)
+- mongodb-memory-server has two races when a server is restarted. `server/tests/support/temporaryDatabase.js` works around both; use it rather than the library directly. (2026-12-16, repeated runs)
 - TTL deletion runs about every 60 seconds with no timing guarantee. (2026-12-16, MongoDB manual)
 - Socket.IO delivers at most once by default. (2026-12-16, Socket.IO documentation)
 - Parallel operations inside a Mongoose transaction are undefined behaviour. (2026-12-16, Mongoose documentation)
 
 ## Lessons learned
 
+- Repeat tests that involve processes or timing, and provoke failures on purpose. One passing run hid two races and a startup hang. (2026-12-16)
 - The transaction rules covered races but not who was asking, so a repeated confirm could have returned another driver's reservation. Found by audit, before any code. When a rule says "return it", state to whom. (2026-12-16)
 - The first expiry rule looked right on paper but allowed a double booking. Reasoning covered two bookings, not a booking against a confirmation. Try every pair of operations that touch the same slot before accepting a design. (2026-12-16)
 
