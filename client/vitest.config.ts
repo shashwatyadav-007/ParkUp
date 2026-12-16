@@ -10,5 +10,7 @@ export default defineConfig({
     // Fixed here, so that tests never depend on a developer's .env file.
     env: { VITE_API_URL: 'http://api.test' },
     sequence: { shuffle: true },
+    // Longer than a single wait in tests/setup.ts, so that the wait can explain a failure.
+    testTimeout: 15_000,
   },
 });

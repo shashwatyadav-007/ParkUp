@@ -40,6 +40,12 @@ async function requireWritablePrimary(expectedReplicaSet, limitMs) {
   }
 }
 
+// Uniqueness rules hold only once their index exists, so requests wait for this. In
+// production a reviewed deployment step does it (docs/DATABASE_DESIGN.md).
+async function createIndexes() {
+  for (const model of Object.values(mongoose.models)) await model.createIndexes();
+}
+
 /**
  * Connects to the configured replica set and confirms that it has a writable primary.
  *
@@ -53,10 +59,13 @@ export async function connectDatabase({ config, logger }) {
 
   try {
     await mongoose.connect(uri, {
-      autoIndex: config.environment !== 'production',
+      // Done below instead, once the database has proved to be the right one.
+      autoIndex: false,
+      autoCreate: false,
       serverSelectionTimeoutMS: STARTUP_LIMIT_MS,
     });
     await requireWritablePrimary(replicaSet, STARTUP_LIMIT_MS);
+    if (config.environment !== 'production') await createIndexes();
   } catch (error) {
     await mongoose.disconnect();
     throw new DatabaseUnavailableError(

@@ -96,6 +96,7 @@ The JWT names are PROPOSED and not read yet. The server checks the others at sta
 | `HOST`, the IP address to listen on (default `127.0.0.1`, this machine only) | Server | No |
 | `MONGODB_URI`, with a database name and `replicaSet` | Server | Yes |
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | Server | Yes |
+| `ADMIN_ACCESS_KEY`, optional, at least 32 characters. Opens the administration pages | Server | Yes |
 | `CLIENT_ORIGIN`, with no path or trailing slash | Server, for CORS | No |
 | `VITE_API_URL` | Client build | No: public |
 

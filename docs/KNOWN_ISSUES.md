@@ -21,6 +21,10 @@ IDs are permanent. When an issue is resolved, move it to the second table with t
 | KI-008 | Medium | Reservations | SECURITY requires a limit on active reservations per driver, but the limit is only a suggestion in BOOKING_RULES | Holds could be used to block a facility | Owner approves the limit. It must exist, with CT-8 passing, before any public release |
 | KI-009 | Low | Slots | Taking a slot out of service uses `PATCH /slots/:id` with a status, but the standards use action URLs for state changes and reject `status` in requests | The endpoint cannot follow both rules | Choose one form when slots are specified |
 | KI-010 | Low | Authentication | No JWT library is named in ADR-0010 | Authentication cannot be installed | Owner approves a library, together with ADR-0007 |
+| KI-011 | High | Accounts | There is no login: a guest session in a cookie stands in for an account. Anyone can start many, nothing limits how many slots one person holds, and clearing cookies loses the bookings. One shared access key stands in for administrator accounts, so actions cannot be traced to a person | Not safe for a public release | Replace `server/src/modules/guests/` once ADR-0007 and ADR-0008 are decided, and add rate limiting |
+| KI-012 | Low | Reservations | If the database disappears during a booking, the answer can take up to eight seconds, not three: the driver waits five seconds to find a primary | A slow error message, never a wrong booking. The client gives up after eight seconds and can safely repeat | Give requests a shorter wait than startup |
+| KI-013 | Medium | Slots | A slot with a confirmed booking in the past can never be taken out of service, as the rules require (KI-007) | An administrator is refused, and cannot resolve it | Decide KI-007 |
+| KI-014 | Low | Client | The Kannada text was not reviewed by a native speaker, and the administration pages and server details are in English only | Wording may be unnatural | Have it reviewed |
 
 ## Resolved
 

@@ -2,7 +2,7 @@
 
 **Purpose:** what must be tested, at which level, and the bar for passing.
 
-**Status:** Required coverage is an engineering standard. Tools are ACCEPTED (ADR-0010) and installed in stages. The server foundation, the client status page and RT-2 have tests that run and pass. **No concurrency test (CT) and no RT-1 test has been written or run.**
+**Status:** Required coverage is an engineering standard. Tools are ACCEPTED (ADR-0010) and installed in stages. Passing: CT-1, 2, 3, 4, 7, 9, 10, 11, 12, 13, 14, 15, 16, 18 and 20, in `server/tests/integration/reservationRaces.test.js`, and RT-2. These are all the tests applicable to create, confirm, cancel and deactivate. **Not written: CT-5, 6, 8, 17 and 19, which need operations that do not exist yet, and RT-1.** So no reservation feature is complete yet, as defined below.
 
 ## Levels
 

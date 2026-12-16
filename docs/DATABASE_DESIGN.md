@@ -2,7 +2,7 @@
 
 **Purpose:** collections, fields, relationships and indexes, plus the rules for changing them.
 
-**Status:** Schema design and index rules are engineering standards. Time windows and the slot lock are ACCEPTED (ADR-0004, ADR-0005). The remaining collection details are PROPOSED and depend on ADR-0007 and ADR-0008.
+**Status:** Schema design and index rules are engineering standards. Time windows and the slot lock are ACCEPTED (ADR-0004, ADR-0005). Built for the MVP: `facilities`, `slots`, `reservations`, `vehicles` and `guestsessions`, with the differences noted below. The remaining collection details are PROPOSED and depend on ADR-0007 and ADR-0008.
 
 ## Schema rules
 
@@ -30,6 +30,16 @@ A slot does not store whether it is occupied; that is derived from reservations.
 **reservations**: `slotId`, `facilityId`, `driverId`, `startAt`, `endAt`, `status`, `holdExpiresAt`, `idempotencyKey`, `requestHash`, `cancelledAt`, `cancelledBy`
 `requestHash` identifies the original request, so a reused key with different content can be refused.
 `facilityId` is copied from the slot so facility-wide queries need no join; a slot never changes facility.
+
+**As built (2026-12-16).** Differences from the proposal:
+
+- `facilities` embed `floors`, `rates` (one per vehicle type), `metro`, `peak` and opening minutes; `status` is `ACTIVE` or `INACTIVE`; `isDemo` marks demonstration data; `searchText` is a lower-case copy of what the search covers. There is no `operatorIds`. Indexes: `name` unique; `{ status, locality }` for search; `location` 2dsphere for distance.
+- `slots` have `floor` and `vehicleType`. One without `vehicleType` is for cars.
+- `reservations` have `reference` (unique where it exists) and copies of the `vehicle` and `price`.
+- `vehicles`: `driverId`, `registration`, `type`, `model`; `{ driverId, registration }` unique.
+- `guestSessions`: `tokenHash` unique, `adminUntil`. They stand in for `users`: a `driverId` is a guest session's ID.
+- A facility from before the Bengaluru data has no `status`. It is not listed and takes no new bookings, but its reservations can still be seen, confirmed and cancelled.
+- The sweeper and its index do not exist.
 
 ```mermaid
 erDiagram

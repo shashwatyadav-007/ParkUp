@@ -24,6 +24,7 @@ export function errorHandler(error, req, res, next) {
     req.log.error({ err: error }, 'Unexpected error');
     known = new AppError('INTERNAL_ERROR', 500, 'Something went wrong. Please try again.');
   }
+  if (known.code === 'RETRY_LATER') res.setHeader('Retry-After', '1');
   res.status(known.httpStatus).json({
     error: {
       code: known.code,

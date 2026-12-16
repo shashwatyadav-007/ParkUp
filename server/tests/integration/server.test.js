@@ -55,12 +55,14 @@ afterAll(() => database?.remove());
 describe('readiness', () => {
   it('is ready with a writable primary and writes nothing', async () => {
     const { get } = await startServer();
+    const collections = () => mongoose.connection.db.listCollections().toArray();
+    const collectionsBefore = await collections();
     const before = await mongoose.connection.db.command({ serverStatus: 1 });
     expect((await get('/health/ready')).status).toBe(200);
     const after = await mongoose.connection.db.command({ serverStatus: 1 });
     expect(after.opcounters.insert).toBe(before.opcounters.insert);
     expect(after.opcounters.update).toBe(before.opcounters.update);
-    expect(await mongoose.connection.db.listCollections().toArray()).toEqual([]);
+    expect(await collections()).toHaveLength(collectionsBefore.length);
   });
 
   it('fails when the database stops and recovers when it returns', async () => {

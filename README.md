@@ -2,7 +2,7 @@
 
 A web application for reserving parking slots with live availability. A driver sees which slots are free, reserves one for a time window, and can rely on nobody else holding it.
 
-**Status:** the application foundation works: a server, a client, and a page that shows whether the server and its database are healthy. Accounts, parking slots and reservations are not built yet.
+**Status:** you can search demonstration facilities in Bengaluru, reserve a slot for your vehicle with an estimated cost, and see or cancel your bookings, in English or Kannada. Nothing is charged. There are no accounts yet: bookings belong to the browser that made them.
 
 **Stack:** React, TypeScript, Vite and Tailwind CSS in `client/`; Node.js, Express, MongoDB and Mongoose in `server/`. Socket.IO and JWT are planned.
 
@@ -25,6 +25,12 @@ Copy-Item client/.env.example client/.env
 
 The example values suit the setup above. Never commit a `.env` file.
 
+**Create the demonstration facilities**, once. Running it again changes nothing:
+
+```powershell
+npm run seed
+```
+
 **Run**, in two terminals:
 
 ```powershell
@@ -32,12 +38,19 @@ npm run dev:server
 npm run dev:client
 ```
 
-Open <http://localhost:5173>. The page should say "Everything is working."
+Open <http://localhost:5173>. You should see eight demonstration facilities. "System status" shows whether the server and database are healthy.
+
+**Administration** stays closed until `server/.env` has an access key. This adds a random one and shows it; restart the server afterwards:
+
+```powershell
+$key = node -p "crypto.randomBytes(32).toString('base64url')"; Add-Content server/.env "`nADMIN_ACCESS_KEY=$key"; $key
+```
 
 ## Commands
 
 | Command | Does |
 |---|---|
+| `npm run seed` | Creates the demonstration facilities in the database from `server/.env` |
 | `npm test` | Runs all tests |
 | `npm run lint` | Checks the code for problems |
 | `npm run typecheck` | Checks the client's types |

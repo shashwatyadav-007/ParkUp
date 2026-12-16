@@ -4,7 +4,7 @@
 
 **Status:** The stack is ACCEPTED (ADR-0001). The layout, layers and reservation flow are ACCEPTED (ADR-0003, ADR-0005). The real-time model (ADR-0009) and the expiry sweeper (ADR-0006) are PROPOSED.
 
-**Built so far:** the workspaces, the server's configuration, database connection, logging, error handling and health module, and the client's status page. Everything else here describes what is planned.
+**Built so far:** the workspaces, the server's configuration, database connection, logging, error handling and health module, the facilities, slots, pricing, reservations, vehicles, guest session and administration modules, and the client's pages for them in English and Kannada. A map is prepared for in `client/src/features/map/`, but no provider is chosen. Everything else here describes what is planned.
 
 ## System context
 

@@ -46,6 +46,8 @@ const schema = z.object({
   CLIENT_ORIGIN: z
     .string({ error: 'is required' })
     .refine(isOrigin, { error: 'must be an http(s) origin with no path or trailing slash' }),
+  // Without it there is no administrator. Long enough that guessing it is hopeless.
+  ADMIN_ACCESS_KEY: z.string().min(32, { error: 'must have at least 32 characters' }).optional(),
   MONGODB_URI: z.string({ error: 'is required' }).transform((uri, context) => {
     const match = MONGODB_URI_PATTERN.exec(uri);
     const options = new URLSearchParams(match?.[2]);
@@ -85,6 +87,7 @@ export function loadConfig(env = process.env) {
     port: data.PORT,
     logLevel: data.LOG_LEVEL,
     clientOrigin: data.CLIENT_ORIGIN,
+    adminAccessKey: data.ADMIN_ACCESS_KEY,
     mongodb: Object.freeze(data.MONGODB_URI),
   });
 }

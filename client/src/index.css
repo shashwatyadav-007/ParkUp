@@ -1,17 +1,35 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-surface: #f8fafc;
+  /* System fonts only: nothing is downloaded, and Kannada falls back to the device's own. */
+  --font-display:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Noto Serif Kannada', serif;
+  --color-surface: #f7f7f5;
   --color-panel: #ffffff;
-  --color-line: #cbd5e1;
-  --color-ink: #0f172a;
-  --color-ink-muted: #475569;
-  --color-brand: #1d4ed8;
+  --color-line: #d6d3cc;
+  --color-ink: #1c1b19;
+  --color-ink-muted: #55524b;
+  --color-brand: #f5b81c;
+  --color-on-brand: #1c1b19;
+  --color-brand-ink: #7a5200;
+  --color-dark: #1c1b19;
+  --color-on-dark: #f7f5ef;
+  --color-on-dark-muted: #c9c5ba;
   --color-ok: #166534;
   --color-warning: #92400e;
   --color-danger: #991b1b;
+  --color-brand-soft: #fdf1cd;
+  --color-ok-soft: #dcfce7;
+  --color-warning-soft: #fef3c7;
+  --color-danger-soft: #fee2e2;
+  --color-muted-soft: #e9e7e2;
 }
 
 body {
   @apply bg-surface text-ink antialiased;
+}
+
+h1,
+h2 {
+  @apply font-display;
 }

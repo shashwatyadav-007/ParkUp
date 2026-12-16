@@ -2,7 +2,7 @@
 
 **Purpose:** the contract between client and server: REST conventions, endpoints, error codes and socket events.
 
-**Status:** The conventions are engineering standards. The health checks are ACCEPTED (FR-SYS-2) and implemented. All other endpoints and events are PROPOSED, and none of those is implemented.
+**Status:** The conventions are engineering standards. The health checks are ACCEPTED (FR-SYS-2) and implemented. The endpoints under [Implemented for the MVP](#implemented-for-the-mvp) were requested by the owner on 2026-12-16 and exist. All other endpoints and events are PROPOSED and not implemented.
 
 ## REST conventions
 
@@ -43,7 +43,42 @@ Clients branch on `code`, never on `message`. `details` lists field errors as `{
 
 Success uses 200, 201 for creation, and 204 when there is no body.
 
-## Endpoints (PROPOSED)
+## Implemented for the MVP
+
+There are no accounts yet (ADR-0007, ADR-0008). `POST /session` gives a browser an anonymous guest session, in an `httpOnly` cookie, and that guest is the driver. Changes sent with an `Origin` other than the client's get `403 FORBIDDEN`.
+
+Administrators are guests who gave the server's `ADMIN_ACCESS_KEY`; that lasts eight hours. It stands in for roles until ADR-0008 is decided. Every `/admin` route but `/admin/session` answers `403 FORBIDDEN` to anyone else.
+
+Money is in whole paise. Times of day are minutes after midnight in Asia/Kolkata, 0 to 1440.
+
+| Method and path | Access | Answer |
+|---|---|---|
+| `POST /session` | Public | `204`. Keeps a valid session, otherwise sets a new cookie |
+| `GET /localities` | Public | List of `{ name, facilityCount }` |
+| `GET /facilities` | Public | List of facilities. Filters below |
+| `GET /facilities/:id` | Public | One active facility |
+| `GET /facilities/:id/availability?startAt&endAt` | Public | `{ facilityId, startAt, endAt, floors: [{ level, name, slots: [{ id, code, type, vehicleType, availability }] }] }`, where `availability` is `AVAILABLE`, `RESERVED` or `UNAVAILABLE` (out of service) |
+| `GET /facilities/:id/quote?slotId&startAt&endAt` | Public | A price, and `isOpen` for that window |
+| `GET`, `POST /vehicles`, `DELETE /vehicles/:id` | Guest (own) | `{ id, registration, type, model }`. A repeated number gives `409 VEHICLE_EXISTS` |
+| `POST /reservations` | Guest | As [below](#post-reservations), with an optional `vehicleId` |
+| `GET /reservations?view` | Guest (own) | List, latest start first. `view` is `upcoming`, `past` or `cancelled`; without it, all |
+| `POST /reservations/:id/confirm`, `/cancel` | Owning guest | The reservation |
+| `GET`, `POST`, `DELETE /admin/session` | Guest | Whether the caller is an administrator; sign in with `{ accessKey }`; sign out |
+| `GET`, `POST /admin/facilities`, `PUT /admin/facilities/:id` | Administrator | Facilities, also inactive ones. `409 NAME_TAKEN`; `409 INVALID_STATE` when a floor or vehicle type still has slots |
+| `GET`, `POST /admin/facilities/:id/slots` | Administrator | Slots; adding takes `{ floor, type, vehicleType, codes }`, all or none. `409 SLOT_CODE_TAKEN` |
+| `PATCH /admin/slots/:id` | Administrator | Takes `{ status }`. `409 INVALID_STATE` while the slot has reservations |
+| `GET /admin/bookings?facilityId&reference` | Administrator | Every driver's reservations, without saying whose |
+| `GET /admin/occupancy` | Administrator | Per facility: `slotCount`, `outOfService`, `occupiedNow`, `upcoming`, counted from reservations |
+
+**Filters of `GET /facilities`:** `q` (every word must occur in the name, locality, address, PIN code, landmarks or metro station), `locality`, `vehicleType`, `cover`, `hasEvCharging`, `minHourlyPaise`, `maxHourlyPaise`, `openAtMinute`, `isOpen24Hours`, `features` (comma-separated, all required), `latitude` with `longitude`, and `sort` by `name`, `price` or `distance`. Distances are straight lines.
+
+A **facility** has the fields in [facility.schema.js](../server/src/modules/facilities/facility.schema.js), and `id`, `isDemo`, `timeZone`, `distanceMeters`, `slotCount` and `hasEvCharging`.
+
+A **price** is `{ currency: "INR", lines: [{ kind, minutes, ratePaise, amountPaise }], totalPaise }`, where `kind` is `HOURLY`, `PEAK`, `DAILY` or `EV_CHARGING`. It is an estimate; nothing is charged.
+
+A **reservation** is `{ id, reference, status, startAt, endAt, holdExpiresAt, createdAt, cancelledAt, canConfirm, canCancel, vehicle, price, facility: { id, name, address, locality, pinCode }, slot: { id, code, floorName } }`. `vehicle` and `price` are copies from the moment of booking. They and `reference` are null for older reservations. A hold whose time has passed is shown as `EXPIRED`. `canConfirm` and `canCancel` are decided by the server's clock. Knowing a `reference` gives access to nothing.
+
+## Endpoints (PROPOSED, unless listed above)
 
 | Method and path | Access | Serves |
 |---|---|---|
