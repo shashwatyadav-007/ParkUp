@@ -6,7 +6,9 @@ function levelFor(req, res, error) {
   if (res.statusCode === 503) return 'warn';
   if (error || res.statusCode >= 500) return 'error';
   // Successful health checks are polled constantly and would drown everything else.
-  return req.url.startsWith('/health/') && res.statusCode < 400 ? 'debug' : 'info';
+  // Express shortens `url` inside a router, so only `originalUrl` still says /health.
+  const succeeded = res.writableFinished && res.statusCode < 400;
+  return succeeded && req.originalUrl.startsWith('/health/') ? 'debug' : 'info';
 }
 
 /** Gives every request an ID, returns it as X-Request-Id, and logs the outcome. */

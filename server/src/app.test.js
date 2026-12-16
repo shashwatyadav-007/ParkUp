@@ -1,4 +1,7 @@
+import { once } from 'node:events';
+
 import express from 'express';
+import pino from 'pino';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -102,6 +105,52 @@ describe('browser protection', () => {
 });
 
 describe('request log', () => {
+  it.each([
+    ['debug', 'a successful liveness check', '/health/live', async () => true],
+    ['debug', 'a successful readiness check', '/health/ready?from=monitor', async () => true],
+    ['warn', 'a failed readiness check', '/health/ready', async () => false],
+    [
+      'error',
+      'a readiness check that breaks',
+      '/health/ready',
+      async () => Promise.reject(new Error('x')),
+    ],
+    ['info', 'an unknown health address', '/health/unknown', async () => true],
+    ['info', 'any other request', '/unknown', async () => true],
+  ])('uses the level %s for %s', async (level, _case, path, isDatabaseReady) => {
+    const { app, lines } = build(isDatabaseReady);
+    await request(app).get(path);
+    const entries = lines.filter((line) => line.req);
+    expect(entries).toHaveLength(1);
+    expect(entries[0].level).toBe(pino.levels.values[level]);
+    expect(entries[0].req.path).toBe(path.split('?')[0]);
+  });
+
+  it('keeps a health check that the caller gave up on visible', async () => {
+    const asked = Promise.withResolvers();
+    const { app, lines } = build(() => {
+      asked.resolve();
+      return new Promise(() => undefined);
+    });
+    const server = app.listen(0, '127.0.0.1');
+    try {
+      await once(server, 'listening');
+      const caller = new AbortController();
+      const url = `http://127.0.0.1:${server.address().port}/health/ready`;
+      const response = expect(fetch(url, { signal: caller.signal })).rejects.toThrow();
+      await asked.promise;
+      caller.abort();
+      await response;
+      await vi.waitFor(() => expect(lines.find((line) => line.req)).toBeDefined());
+      expect(lines.find((line) => line.req)).toMatchObject({
+        level: pino.levels.values.info,
+        msg: 'request aborted',
+      });
+    } finally {
+      server.close();
+    }
+  });
+
   it('leaves out query strings, headers and bodies', async () => {
     const { app, lines } = build();
     await request(app)
