@@ -12,5 +12,6 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss()],
     // The server allows exactly one client origin, so never move to another port.
     server: { port: 5173, strictPort: true },
+    preview: { port: 5173, strictPort: true },
   };
 });
