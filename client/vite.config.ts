@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 
-import { parseApiUrl } from './src/config/apiUrl';
+import { parseApiUrl } from './src/config/apiUrl.ts';
 
 export default defineConfig(({ mode }) => {
   // Stops `dev` and `build` at once, instead of shipping a client that cannot work.
